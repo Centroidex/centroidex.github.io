@@ -76,6 +76,11 @@
       Usar mi ubicación actual como referencia (recomendado si estás en el salón con tu celular)</label>
     <p class="mini" id="txtRef"></p>
     <button id="btnIniciar" class="btn">Iniciar pase de lista</button>
+    <div class="cred-aviso compartir">
+      <div class="mosaico-t"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5L12 14l2.5-2.5M10.5 18.5h3"/></svg></div>
+      <div><b>App para tus alumnos</b><span>Comparte el enlace para que la agreguen a su pantalla de inicio, en Android o iPhone.</span></div>
+      <button class="btn sec chico" id="btnCompartir">Compartir</button>
+    </div>
   </section>
 
   <!-- Reportes -->
@@ -215,6 +220,29 @@
   <div class="creds" id="cHojas"></div>
 </main>
 
+<!-- ================= COMPARTIR LA APP ================= -->
+<main id="vCompartir" class="wrap ancho oculto">
+  <button class="volver" id="sVolver"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>Panel</button>
+  <h1 class="cred-tit">App de asistencia para tus alumnos</h1>
+  <p class="mini">Sirve igual en Android y en iPhone. Al abrir el enlace verán primero la opción “Agregar a la pantalla de inicio”.</p>
+  <div class="comp">
+    <div class="card comp-qr">
+      <img id="sQr" alt="Código QR del enlace a la app">
+      <p>Proyéctalo y pide que lo escaneen con la cámara</p>
+    </div>
+    <div class="card comp-der">
+      <label for="sEnlace">Enlace</label>
+      <div class="enlace"><input id="sEnlace" readonly><button class="btn sec chico" id="sCopiar">Copiar</button></div>
+      <button class="btn verde" id="sWhats"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 19.5l1.2-3.8A8 8 0 1 1 8.6 18.6z"/><path d="M9 9.2c.3 2.4 2.4 4.6 5 5l1.2-1.2-1.8-1-.9.8c-1-.4-1.9-1.3-2.3-2.3l.8-.9-1-1.8z"/></svg>Enviar por WhatsApp</button>
+      <button class="btn sec" id="sOtra">Compartir por otra app</button>
+      <p class="seccion">Lo que harán tus alumnos</p>
+      <div class="so"><b>Android</b><span>Abren el enlace en Chrome y tocan “Agregar a la pantalla de inicio”. Se instala con un toque.</span></div>
+      <div class="so"><b>iPhone</b><span>Abren el enlace en Safari, tocan Compartir y luego “Agregar a inicio”. La página les muestra los pasos.</span></div>
+      <p class="mini">Desde el ícono, en clase tocan “Escanear el QR de la clase” o escriben los 6 dígitos. En iPhone, la primera vez eligen su nombre una sola vez.</p>
+    </div>
+  </div>
+</main>
+
 <dialog id="dlg" class="dlg">
   <h2 id="dlgT"></h2>
   <p id="dlgX"></p>
@@ -227,7 +255,7 @@ const $ = id => document.getElementById(id);
 let PIN = null, DATOS = null, SES = null, codigoActual = '', finVentana = 0, finRegistro = null, ultimo = 0, ocupado = false, timer = null, wake = null, REP = null, ULT = null;
 const URL_ALUMNO = new URL('./', location.href).href;
 
-function vista(id) { ['vLogin', 'vPanel', 'vSesion', 'vActividad', 'vEscaner', 'vTardia', 'vCred'].forEach(v => $(v).classList.toggle('oculto', v !== id)); }
+function vista(id) { ['vLogin', 'vPanel', 'vSesion', 'vActividad', 'vEscaner', 'vTardia', 'vCred', 'vCompartir'].forEach(v => $(v).classList.toggle('oculto', v !== id)); }
 function err(id, m) { $(id).textContent = m || ''; $(id).classList.toggle('oculto', !m); }
 (function () {
   const D = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'], M = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'], h = new Date();
@@ -735,5 +763,6 @@ const pinGuardado = leer('asis_pin') || sessionStorage.getItem('asis_pin');
 if (pinGuardado) entrar(pinGuardado, !!leer('asis_pin')); else vista('vLogin');
 </script>
 <script src="trabajos.js"></script>
+<script src="compartir.js"></script>
 </body>
 </html>

@@ -34,17 +34,26 @@
   <!-- Código escrito a mano -->
   <section id="pCodigo" class="oculto">
     <p class="seccion">Registra tu asistencia</p>
+    <button id="btnEscanear" class="btn escanear"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M4 12h16"/></svg>Escanear el QR de la clase</button>
     <div class="card manual">
-      <p>Escanea el QR que proyecta tu profesor. Si no puedes, escribe aquí los 6 dígitos que aparecen debajo de él.</p>
+      <p>¿No puedes escanear? Escribe los 6 dígitos que aparecen debajo del QR.</p>
       <input id="inCodigo" class="codigo" inputmode="numeric" maxlength="7" placeholder="000000" autocomplete="off" aria-label="Código de la clase">
     </div>
-    <button id="btnCodigo" class="btn">Continuar</button>
+    <button id="btnCodigo" class="btn sec">Continuar</button>
     <p class="seccion">Trabajos</p>
     <button class="card fila ir" data-ir="cred">
       <div class="mosaico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 15.5c.6-1.3 1.7-2 3-2s2.4.7 3 2M14.5 10h3M14.5 13h3"/></svg></div>
       <div class="txt"><b>Mi credencial</b><span>Para que tu profesor registre tus trabajos</span></div>
       <svg class="flecha" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg>
     </button>
+    <div class="instalar-bloque">
+    <p class="seccion">En tu celular</p>
+    <button class="card fila ir" data-ir="instalar">
+      <div class="mosaico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5L12 14l2.5-2.5M10.5 18.5h3"/></svg></div>
+      <div class="txt"><b>Agregar a la pantalla de inicio</b><span>Entra a la asistencia con un solo toque</span></div>
+      <svg class="flecha" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg>
+    </button>
+    </div>
   </section>
 
   <!-- Registro -->
@@ -106,6 +115,14 @@
       <div class="txt"><b>Mi credencial</b><span>Para que tu profesor registre tus trabajos</span></div>
       <svg class="flecha" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg>
     </button>
+    <div class="instalar-bloque">
+    <p class="seccion">En tu celular</p>
+    <button class="card fila ir" data-ir="instalar">
+      <div class="mosaico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5L12 14l2.5-2.5M10.5 18.5h3"/></svg></div>
+      <div class="txt"><b>Agregar a la pantalla de inicio</b><span>Entra a la asistencia con un solo toque</span></div>
+      <svg class="flecha" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg>
+    </button>
+    </div>
     <p class="cerrar">Ya puedes cerrar esta página.</p>
   </section>
 
@@ -150,6 +167,23 @@
     </div>
     <p class="cerrar">Ya puedes cerrar esta página.</p>
   </section>
+
+  <!-- Escáner del QR de la clase -->
+  <div id="escaner" class="escaner oculto">
+    <video id="eVideo" playsinline muted></video>
+    <div class="e-marco" aria-hidden="true"><i></i></div>
+    <div class="e-top"><b>Apunta al QR que proyecta tu profesor</b></div>
+    <button class="btn sec e-cerrar" id="eCerrar">Cancelar</button>
+  </div>
+
+  <!-- Cómo agregar a la pantalla de inicio -->
+  <dialog id="dlgInst" class="hoja">
+    <h2 id="iTit">Agrega la asistencia a tu pantalla de inicio</h2>
+    <ol class="pasos" id="iPasos"></ol>
+    <p class="ayuda" id="iNota"></p>
+    <button class="btn sec oculto" id="iCopiar">Copiar enlace</button>
+    <button class="btn" id="iListo">Entendido</button>
+  </dialog>
 
   <div id="error" class="error oculto" role="alert">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.1"/></svg>
@@ -419,13 +453,134 @@ $('btnEntregar').onclick = async () => {
   finally { b.disabled = false; b.textContent = 'Registrar entrega'; }
 };
 
+/* ---------- Escanear el QR de la clase (útil sobre todo en la app instalada) ---------- */
+const JSQR = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';
+let camStream = null, camVivo = false, camDet = null;
+const camLienzo = document.createElement('canvas'), camCtx = camLienzo.getContext('2d', { willReadFrequently: true });
+function cargarJS(src) {
+  return new Promise((res, rej) => { const t = document.createElement('script'); t.src = src; t.onload = res; t.onerror = rej; document.head.appendChild(t); });
+}
+$('btnEscanear').onclick = async () => {
+  error('');
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { error('Tu navegador no deja usar la cámara aquí. Escribe los 6 dígitos que aparecen debajo del QR.'); return; }
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+  } catch (e) { error('No se pudo abrir la cámara. Permite el uso de la cámara para esta página, o escribe los 6 dígitos que aparecen debajo del QR.'); return; }
+  $('escaner').classList.remove('oculto');
+  const v = $('eVideo'); v.srcObject = camStream; await v.play().catch(() => {});
+  camDet = null;
+  try { if ('BarcodeDetector' in window && (await BarcodeDetector.getSupportedFormats()).includes('qr_code')) camDet = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) {}
+  if (!camDet && !window.jsQR) {
+    try { await cargarJS(JSQR); } catch (e) { cerrarCam(); error('No se pudo cargar el lector. Revisa tu conexión o escribe los 6 dígitos.'); return; }
+  }
+  camVivo = true; leerCam();
+};
+async function leerCam() {
+  if (!camVivo) return;
+  const v = $('eVideo');
+  let texto = null;
+  if (v.readyState >= 2 && v.videoWidth) {
+    try {
+      if (camDet) { const r = await camDet.detect(v); if (r.length) texto = r[0].rawValue; }
+      else {
+        const k = Math.min(1, 720 / Math.max(v.videoWidth, v.videoHeight));
+        camLienzo.width = Math.round(v.videoWidth * k); camLienzo.height = Math.round(v.videoHeight * k);
+        camCtx.drawImage(v, 0, 0, camLienzo.width, camLienzo.height);
+        const r = jsQR(camCtx.getImageData(0, 0, camLienzo.width, camLienzo.height).data, camLienzo.width, camLienzo.height, { inversionAttempts: 'dontInvert' });
+        if (r) texto = r.data;
+      }
+    } catch (e) {}
+  }
+  if (texto && leido(texto)) return;
+  setTimeout(() => requestAnimationFrame(leerCam), 120);
+}
+function leido(texto) {
+  let c = null, t = null;
+  try { const u = new URL(texto); c = u.searchParams.get('c'); t = u.searchParams.get('t'); }
+  catch (e) { if (/^\d{6}$/.test(texto.trim())) c = texto.trim(); }
+  if (!c && !t) return false;
+  cerrarCam();
+  if (navigator.vibrate) navigator.vibrate(60);
+  if (c) validar(c); else validarTardia(t);
+  return true;
+}
+function cerrarCam() {
+  camVivo = false;
+  if (camStream) camStream.getTracks().forEach(x => x.stop());
+  camStream = null;
+  $('escaner').classList.add('oculto');
+}
+$('eCerrar').onclick = cerrarCam;
+
+/* ---------- Agregar a la pantalla de inicio (Android e iPhone) ---------- */
+const UA = navigator.userAgent;
+const IOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const ANDROID = /Android/.test(UA);
+const DENTRO_APP = /FBAN|FBAV|Instagram|WhatsApp|TikTok|Snapchat|Line\/|; wv\)/.test(UA);
+const INSTALADA = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const ENLACE = new URL('./', location.href).href;
+let promptInst = null;
+function ocultarInstalar() { document.querySelectorAll('.instalar-bloque').forEach(x => x.classList.add('oculto')); }
+if (INSTALADA) ocultarInstalar();
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptInst = e; });
+window.addEventListener('appinstalled', () => { promptInst = null; ocultarInstalar(); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+const IC_COMPARTIR = '<svg class="ic-linea" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Compartir"><path d="M12 3.5v11M8 7l4-3.5L16 7"/><path d="M8.5 10.5H6.5a1 1 0 0 0-1 1V19a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-7.5a1 1 0 0 0-1-1h-2"/></svg>';
+const IC_MENU = '<svg class="ic-linea" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-label="menú"><circle cx="12" cy="5.5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="18.5" r="1.8"/></svg>';
+async function instalar() {
+  if (promptInst) {
+    const p = promptInst; promptInst = null;
+    p.prompt();
+    const r = await p.userChoice.catch(() => null);
+    if (r && r.outcome === 'accepted') ocultarInstalar();
+    return;
+  }
+  let pasos, nota = '', copiar = false;
+  if (IOS && DENTRO_APP) {
+    pasos = ['Toca <b>Copiar enlace</b> aquí abajo.', 'Abre <b>Safari</b>, pega el enlace en la barra de arriba y ábrelo.', 'Toca Compartir ' + IC_COMPARTIR + ' y elige <b>Agregar a inicio</b>.'];
+    copiar = true;
+  } else if (IOS) {
+    pasos = ['Toca el botón Compartir ' + IC_COMPARTIR + ' de Safari (abajo; en iPad, arriba).', 'Desliza la lista y elige <b>Agregar a inicio</b>.', 'Toca <b>Agregar</b>. Aparecerá el ícono “Asistencia” en tu pantalla.'];
+    if (/CriOS|FxiOS|EdgiOS/.test(UA)) { nota = 'Si no ves “Agregar a inicio”, copia el enlace y ábrelo en Safari.'; copiar = true; }
+  } else if (ANDROID && DENTRO_APP) {
+    pasos = ['Toca <b>Copiar enlace</b> aquí abajo.', 'Abre <b>Chrome</b>, pega el enlace en la barra de arriba y ábrelo.', 'Toca el menú ' + IC_MENU + ' y elige <b>Agregar a la pantalla principal</b>.'];
+    copiar = true;
+  } else if (ANDROID) {
+    pasos = ['Toca el menú ' + IC_MENU + ' de Chrome (arriba a la derecha).', 'Elige <b>Agregar a la pantalla principal</b> o <b>Instalar aplicación</b>.', 'Confirma con <b>Instalar</b> o <b>Agregar</b>.'];
+    nota = 'En Samsung Internet: menú ☰, “Agregar página a” y luego “Pantalla de inicio”.';
+  } else {
+    pasos = ['Abre esta misma página en tu celular.', 'En Android usa el menú de Chrome; en iPhone, el botón Compartir de Safari.', 'Elige <b>Agregar a la pantalla de inicio</b>.'];
+    copiar = true;
+  }
+  if (IOS) nota = (nota ? nota + ' ' : '') + 'La primera vez que abras la app desde el ícono, elige tu nombre en la lista una sola vez.';
+  $('iPasos').innerHTML = pasos.map(x => '<li>' + x + '</li>').join('');
+  $('iNota').textContent = nota; $('iNota').classList.toggle('oculto', !nota);
+  $('iCopiar').classList.toggle('oculto', !copiar); $('iCopiar').textContent = 'Copiar enlace';
+  $('dlgInst').showModal();
+}
+document.querySelectorAll('[data-ir="instalar"]').forEach(b => b.onclick = instalar);
+$('iListo').onclick = () => $('dlgInst').close();
+$('iCopiar').onclick = async () => {
+  try { await navigator.clipboard.writeText(ENLACE); $('iCopiar').textContent = 'Enlace copiado'; }
+  catch (e) { prompt('Copia este enlace:', ENLACE); }
+};
+
 // Inicio: si viene del QR, el código está en la URL
 const q = new URLSearchParams(location.search);
 const c = q.get('c'), t = q.get('t');
-if (c || t || q.has('cred')) history.replaceState(null, '', location.pathname);
+if (c || t || q.has('cred') || q.has('instalar')) history.replaceState(null, '', location.pathname);
 if (c) validar(c);
 else if (t) validarTardia(t);
-else { mostrar('pCodigo'); if (q.has('cred')) abrirCred(); }
+else {
+  mostrar('pCodigo');
+  if (q.has('cred')) abrirCred();
+  else if (q.has('instalar') && !INSTALADA) {
+    // Llegó desde el enlace que comparte el profesor: la opción de instalar va primero
+    const b = document.querySelector('#pCodigo .instalar-bloque');
+    $('pCodigo').prepend(b); b.classList.add('destacado');
+  }
+}
 </script>
 </body>
 </html>

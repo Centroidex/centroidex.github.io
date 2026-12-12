@@ -386,3 +386,20 @@ button.nom { border: 0; background: none; padding: 0; color: inherit; text-decor
   .ent b { min-width: 0; }
   .ent b small { display: block; }
 }
+
+/* Compartir la app */
+.cred-aviso.compartir { margin-top: 20px; }
+.comp { display: grid; grid-template-columns: minmax(0, 360px) 1fr; gap: 16px; margin-top: 16px; align-items: start; }
+.comp .card { margin-top: 0; }
+.comp-qr { text-align: center; }
+.comp-qr img { display: block; width: 100%; aspect-ratio: 1; image-rendering: pixelated; }
+.comp-qr img:not([src]) { visibility: hidden; }
+.comp-qr p { margin: 12px 0 0; font-size: 15.5px; color: var(--t2); }
+.enlace { display: flex; gap: 8px; margin-bottom: 14px; }
+.enlace input { flex: 1; min-width: 0; font-size: 14.5px; color: var(--t2); }
+.enlace .btn { margin: 0; flex: none; }
+.comp-der > .btn { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; }
+.so { display: grid; grid-template-columns: 76px 1fr; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--linea); font-size: 15.5px; }
+.so b { font-weight: 600; }
+.so span { color: var(--t2); line-height: 1.4; }
+@media (max-width: 720px) { .comp { grid-template-columns: 1fr; } .comp-qr img { max-width: 280px; margin: 0 auto; } }
