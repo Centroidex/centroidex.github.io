@@ -39,6 +39,12 @@
       <input id="inCodigo" class="codigo" inputmode="numeric" maxlength="7" placeholder="000000" autocomplete="off" aria-label="Código de la clase">
     </div>
     <button id="btnCodigo" class="btn">Continuar</button>
+    <p class="seccion">Trabajos</p>
+    <button class="card fila ir" data-ir="cred">
+      <div class="mosaico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 15.5c.6-1.3 1.7-2 3-2s2.4.7 3 2M14.5 10h3M14.5 13h3"/></svg></div>
+      <div class="txt"><b>Mi credencial</b><span>Para que tu profesor registre tus trabajos</span></div>
+      <svg class="flecha" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg>
+    </button>
   </section>
 
   <!-- Registro -->
@@ -94,6 +100,54 @@
       <p class="seccion">Últimas clases</p>
       <div class="dias" id="dias"></div>
     </div>
+    <p class="seccion">Trabajos</p>
+    <button class="card fila ir" data-ir="cred">
+      <div class="mosaico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 15.5c.6-1.3 1.7-2 3-2s2.4.7 3 2M14.5 10h3M14.5 13h3"/></svg></div>
+      <div class="txt"><b>Mi credencial</b><span>Para que tu profesor registre tus trabajos</span></div>
+      <svg class="flecha" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg>
+    </button>
+    <p class="cerrar">Ya puedes cerrar esta página.</p>
+  </section>
+
+  <!-- Mi credencial -->
+  <section id="pCred" class="oculto">
+    <div class="card credencial">
+      <span class="cred-et">Credencial de trabajos</span>
+      <p class="nombre" id="credNombre"></p>
+      <small id="credGrupo"></small>
+      <div class="cred-qr"><img id="credQr" alt="Tu código QR personal"></div>
+    </div>
+    <p class="nota-azul">Muéstrasela a tu profesor cuando entregues una actividad, tarea o práctica. Tómale captura de pantalla para tenerla a la mano; sirve en todas tus materias.</p>
+    <button class="btn sec" id="credVolver">Volver</button>
+  </section>
+
+  <!-- Entrega tardía -->
+  <section id="pEntrega" class="oculto">
+    <p class="seccion">Entrega tardía</p>
+    <div class="card trabajo">
+      <span class="tipo" id="tTipo"></span>
+      <b id="tNombre"></b>
+      <span id="tFecha"></span>
+    </div>
+    <div id="tConocido" class="card ficha oculto" style="margin-top:10px">
+      <div class="ficha-fila">
+        <div class="inic" id="tInic" aria-hidden="true"></div>
+        <div><p class="nombre" id="tYo"></p><small>Tu celular ya te reconoce</small></div>
+      </div>
+    </div>
+    <div id="tDesconocido" class="card elige oculto" style="margin-top:10px">
+      <label for="tMat">Busca tu nombre en la lista</label>
+      <select id="tMat"><option value="">Elige tu nombre</option></select>
+      <p class="ayuda">Solo esta vez. La próxima, tu celular te reconocerá.</p>
+    </div>
+    <button id="btnEntregar" class="btn">Registrar entrega</button>
+  </section>
+
+  <section id="pEntregado" class="oculto">
+    <div class="card hecho poner" id="eHecho">
+      <div class="txt"><b id="eTit"></b><span id="eTxt"></span><small id="ePrevio" class="oculto">Ya estaba registrada.</small></div>
+      <div class="bloque ok" id="eBloque" aria-hidden="true"></div>
+    </div>
     <p class="cerrar">Ya puedes cerrar esta página.</p>
   </section>
 
@@ -120,7 +174,7 @@ const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'o
 const hoy = new Date();
 $('lblFecha').textContent = DIAS[hoy.getDay()] + ' | ' + hoy.getDate() + ' ' + MESES[hoy.getMonth()].toUpperCase();
 
-function mostrar(id) { ['pCodigo', 'pRegistro', 'pListo'].forEach(p => $(p).classList.toggle('oculto', p !== id)); }
+function mostrar(id) { ['pCodigo', 'pRegistro', 'pListo', 'pCred', 'pEntrega', 'pEntregado'].forEach(p => $(p).classList.toggle('oculto', p !== id)); }
 function error(m) { $('errorTxt').textContent = m || ''; $('error').classList.toggle('oculto', !m); }
 function nombreBonito(n) {
   return String(n || '').toLowerCase().replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase())
@@ -279,10 +333,99 @@ function pintarAvance(a) {
 $('btnCodigo').onclick = () => validar($('inCodigo').value);
 $('inCodigo').addEventListener('keydown', e => { if (e.key === 'Enter') validar($('inCodigo').value); });
 
+/* ---------- Mi credencial ---------- */
+let antes = 'pCodigo';
+function cargarQR() {
+  if (window.qrcode) return Promise.resolve();
+  return new Promise((res, rej) => {
+    const t = document.createElement('script');
+    t.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';
+    t.onload = res; t.onerror = () => rej(new Error('No se pudo cargar el código. Revisa tu conexión.'));
+    document.head.appendChild(t);
+  });
+}
+async function pintarCred(c) {
+  await cargarQR();
+  const qr = qrcode(0, 'M'); qr.addData(c.token); qr.make();
+  $('credQr').src = qr.createDataURL(10, 0);
+  $('credNombre').textContent = nombreBonito(c.nombre);
+  const grupos = [...new Set(c.materias.map(m => m.grupo))];
+  $('credGrupo').textContent = 'Grupo ' + grupos.join(', ');
+  $('hola').textContent = 'Hola, ' + nombrePila(c.nombre);
+}
+async function abrirCred() {
+  error('');
+  antes = ['pCodigo', 'pListo'].find(p => !$(p).classList.contains('oculto')) || 'pCodigo';
+  const b = document.querySelectorAll('[data-ir="cred"]');
+  const guardada = leer('asis_cred');
+  try {
+    if (guardada) { await pintarCred(JSON.parse(guardada)); mostrar('pCred'); }
+    else b.forEach(x => x.classList.add('cargando'));
+    const c = await api('miCredencial', { dispositivo: DEV });
+    guardar('asis_cred', JSON.stringify(c));
+    await pintarCred(c);
+    mostrar('pCred');
+  } catch (e) {
+    if (!guardada) error(e.message);
+  } finally { b.forEach(x => x.classList.remove('cargando')); }
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('[data-ir="cred"]').forEach(b => b.onclick = abrirCred);
+$('credVolver').onclick = () => { mostrar(antes); };
+
+/* ---------- Entrega tardía (QR que muestra el profesor) ---------- */
+let ENT = null;
+async function validarTardia(codigo) {
+  error('');
+  try {
+    ENT = await api('validarTardia', { codigo: codigo, dispositivo: DEV });
+    const a = ENT.actividad, cl = { 'Actividad': 't-act', 'Tarea': 't-tar', 'Práctica': 't-pra' }[a.tipo];
+    $('tTipo').textContent = a.tipo; $('tTipo').className = 'tipo ' + cl;
+    $('tNombre').textContent = a.nombre;
+    const d = new Date(a.fecha + 'T12:00:00');
+    $('tFecha').textContent = (ENT.materia ? ENT.materia + '. ' : '') + 'Era para el ' + DIAS[d.getDay()].toLowerCase() + ' ' + d.getDate() + ' ' + MESES[d.getMonth()] + '.';
+    if (ENT.yo) {
+      $('hola').textContent = 'Hola, ' + nombrePila(ENT.yo.nombre);
+      $('tInic').textContent = iniciales(ENT.yo.nombre);
+      $('tYo').textContent = nombreBonito(ENT.yo.nombre);
+    } else {
+      const previo = leer('asis_mat') || '';
+      $('tMat').innerHTML = '<option value="">Elige tu nombre</option>' + ENT.alumnos.map(x => '<option value="' + esc(x.id) + '">' + esc(nombreBonito(x.nombre)) + '</option>').join('');
+      if (ENT.alumnos.some(x => x.id === previo)) $('tMat').value = previo;
+    }
+    $('tConocido').classList.toggle('oculto', !ENT.yo);
+    $('tDesconocido').classList.toggle('oculto', !!ENT.yo);
+    mostrar('pEntrega');
+  } catch (e) { mostrar('pCodigo'); error(e.message); }
+}
+$('btnEntregar').onclick = async () => {
+  const m = ENT.yo ? ENT.yo.id : $('tMat').value;
+  if (!m) { error('Elige tu nombre en la lista.'); return; }
+  error('');
+  const b = $('btnEntregar');
+  b.disabled = true; b.textContent = 'Registrando';
+  try {
+    const r = await api('entregarTardia', { pase: ENT.pase, matricula: m, dispositivo: DEV });
+    guardar('asis_mat', m);
+    const tarde = r.estado === 'Tardía';
+    $('hola').textContent = 'Hola, ' + nombrePila(r.nombre);
+    $('eHecho').className = 'card hecho poner' + (tarde ? ' R' : '');
+    $('eBloque').innerHTML = tarde ? ICO.reloj : ICO.okG;
+    $('eTit').textContent = tarde ? 'Entrega tardía registrada' : 'Entrega registrada a tiempo';
+    $('eTxt').textContent = r.actividad.nombre + (tarde ? ' | vale 50 %' : '');
+    $('ePrevio').classList.toggle('oculto', !r.yaEstaba);
+    mostrar('pEntregado');
+  } catch (e) { error(e.message); }
+  finally { b.disabled = false; b.textContent = 'Registrar entrega'; }
+};
+
 // Inicio: si viene del QR, el código está en la URL
-const c = new URLSearchParams(location.search).get('c');
-if (c) { history.replaceState(null, '', location.pathname); validar(c); }
-else mostrar('pCodigo');
+const q = new URLSearchParams(location.search);
+const c = q.get('c'), t = q.get('t');
+if (c || t || q.has('cred')) history.replaceState(null, '', location.pathname);
+if (c) validar(c);
+else if (t) validarTardia(t);
+else { mostrar('pCodigo'); if (q.has('cred')) abrirCred(); }
 </script>
 </body>
 </html>

@@ -38,6 +38,7 @@
     <button class="tab activo" data-t="tLista"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16" rx="2"/><path d="M9 4.5V3.5h6v1"/><path d="M8.8 12.2l1.8 1.8 3.6-3.8"/><path d="M9 17h6"/></svg>Pase de lista</button>
     <button class="tab" data-t="tReportes"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6" rx=".8"/><rect x="10.5" y="6.5" width="3" height="10.5" rx=".8"/><rect x="15.5" y="9" width="3" height="8" rx=".8"/></svg>Reportes</button>
     <button class="tab" data-t="tPlanteles"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>Planteles</button>
+    <button class="tab" data-t="tTrabajos"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h7l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-9.5A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M13.5 3.5V8h4.5"/><path d="M9 14l2 2 4-4.2"/></svg>Trabajos</button>
   </nav>
 
   <p id="errPanel" class="error oculto"></p>
@@ -97,6 +98,27 @@
     <div id="repSalida"></div>
   </section>
 
+  <!-- Trabajos -->
+  <section id="tTrabajos" class="card oculto">
+    <h2>Trabajos de los alumnos</h2>
+    <label for="trGrupo">Grupo</label><select id="trGrupo"></select>
+    <div class="vista-barra">
+      <div class="segmento"><button data-tv="act" class="activo">Actividades</button><button data-tv="cal">Calificaciones</button></div>
+      <button class="btn chico" id="btnNuevaAct">Nueva actividad</button>
+    </div>
+    <div id="trNueva" class="nueva oculto">
+      <span class="etq">Tipo</span>
+      <div class="segmento tipos"><button data-tipo="Actividad" class="activo">Actividad</button><button data-tipo="Tarea">Tarea</button><button data-tipo="Práctica">Práctica</button></div>
+      <div class="fila">
+        <div><label for="trNombre">Nombre</label><input id="trNombre" maxlength="120" placeholder="Ej. Ejercicio de vigas"></div>
+        <div><label for="trFecha">Día de entrega</label><input id="trFecha" type="date"></div>
+      </div>
+      <p class="mini">Lo que registres ese día cuenta a tiempo (100 %); después, como entrega tardía (50 %).</p>
+      <div class="nueva-acc"><button class="btn sec chico" id="trCancelar">Cancelar</button><button class="btn chico" id="trCrear">Crear y abrir</button></div>
+    </div>
+    <div id="trSalida"></div>
+  </section>
+
   <!-- Planteles -->
   <section id="tPlanteles" class="card oculto">
     <h2>Ubicación de los planteles</h2>
@@ -135,6 +157,64 @@
   </div>
 </main>
 
+<!-- ================= UNA ACTIVIDAD ================= -->
+<main id="vActividad" class="wrap ancho oculto">
+  <button class="volver" id="aVolver"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>Trabajos</button>
+  <header class="act-cab"><div id="aTipo"></div><h1 id="aNombre"></h1><p id="aSub"></p></header>
+  <div class="resumen tres" id="aCuentas"></div>
+  <div class="act-acc">
+    <button class="btn" id="aEscanear"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M4 12h16"/></svg>Escanear credenciales</button>
+    <button class="btn sec" id="aTardia"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><path d="M13.5 13.5h2.5v2.5M20 13.5v.01M13.5 20h.01M17 17h3v3h-3z"/></svg>QR de entrega tardía</button>
+  </div>
+  <p class="mini" id="aRegla"></p>
+  <p class="seccion">Alumnos</p>
+  <div class="card ents" id="aLista"></div>
+  <button class="link borrar" id="aBorrar">Borrar esta actividad</button>
+</main>
+
+<!-- ================= ESCÁNER ================= -->
+<main id="vEscaner" class="escaner oculto">
+  <video id="eVideo" playsinline muted></video>
+  <div class="e-marco" aria-hidden="true"><i></i></div>
+  <div class="e-top"><div><b id="eTitulo"></b><span class="e-cuenta" id="eCuenta"></span></div><button class="btn chico" id="eListo">Terminar</button></div>
+  <div class="e-toast" id="eToast" role="status"><div class="txt"><b id="eToastT"></b><span id="eToastX"></span></div><div class="bloque"></div></div>
+</main>
+
+<!-- ================= QR DE ENTREGA TARDÍA ================= -->
+<main id="vTardia" class="proy oculto">
+  <div class="proy-izq">
+    <div class="panel-qr">
+      <p class="ind">Escanea para registrar tu entrega tardía</p>
+      <div class="qr"><img id="tQr" alt="Código QR de entrega tardía"></div>
+      <div class="bar"><i id="tBarra"></i></div>
+      <small id="tEstado"></small>
+    </div>
+    <div class="proy-acc">
+      <button class="btn sec chico" id="tFull">Pantalla completa</button>
+      <button class="btn sec chico" id="tVolver">Volver</button>
+    </div>
+  </div>
+  <div class="proy-der">
+    <div class="proy-cab">
+      <div><h1 id="tTitulo"></h1><p id="tSub"></p></div>
+      <div class="num"><b><span id="tCuenta">0</span><span class="de"> de <span id="tTotal">0</span></span></b></div>
+    </div>
+    <div class="lista2" id="qLista"></div>
+    <div class="proy-pie"><span id="tDetalle"></span></div>
+  </div>
+</main>
+
+<!-- ================= CREDENCIALES PARA IMPRIMIR ================= -->
+<main id="vCred" class="wrap ancho oculto">
+  <div class="cred-barra no-imp">
+    <button class="volver" id="cVolver"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>Trabajos</button>
+    <button class="btn chico" id="cImprimir">Imprimir</button>
+  </div>
+  <h1 class="cred-tit no-imp" id="cTitulo"></h1>
+  <p class="mini no-imp">Recórtalas por la línea punteada. La misma credencial sirve para todas las materias del alumno.</p>
+  <div class="creds" id="cHojas"></div>
+</main>
+
 <dialog id="dlg" class="dlg">
   <h2 id="dlgT"></h2>
   <p id="dlgX"></p>
@@ -147,7 +227,7 @@ const $ = id => document.getElementById(id);
 let PIN = null, DATOS = null, SES = null, codigoActual = '', finVentana = 0, finRegistro = null, ultimo = 0, ocupado = false, timer = null, wake = null, REP = null, ULT = null;
 const URL_ALUMNO = new URL('./', location.href).href;
 
-function vista(id) { ['vLogin', 'vPanel', 'vSesion'].forEach(v => $(v).classList.toggle('oculto', v !== id)); }
+function vista(id) { ['vLogin', 'vPanel', 'vSesion', 'vActividad', 'vEscaner', 'vTardia', 'vCred'].forEach(v => $(v).classList.toggle('oculto', v !== id)); }
 function err(id, m) { $(id).textContent = m || ''; $(id).classList.toggle('oculto', !m); }
 (function () {
   const D = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'], M = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'], h = new Date();
@@ -221,7 +301,8 @@ async function recargar() { try { DATOS = await llamar('login'); pintarPanel(); 
 /* ---------- Panel ---------- */
 document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('activo', x === b));
-  ['tLista', 'tReportes', 'tPlanteles'].forEach(t => $(t).classList.toggle('oculto', t !== b.dataset.t));
+  ['tLista', 'tReportes', 'tPlanteles', 'tTrabajos'].forEach(t => $(t).classList.toggle('oculto', t !== b.dataset.t));
+  if (b.dataset.t === 'tTrabajos') cargarTrabajos();
 });
 
 function opcionesGrupos(sel) {
@@ -239,6 +320,7 @@ function pintarPanel() {
   if (!DATOS.grupos.length) err('errPanel', 'No hay grupos dados de alta. Llena la hoja "Grupos" en Google Sheets.');
   opcionesGrupos($('selGrupo'));
   opcionesGrupos($('repGrupo'));
+  if (window.prepararTrabajos) prepararTrabajos();
   const d = new Date();
   if (!$('inInicio').value) $('inInicio').value = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
   if (matchMedia('(max-width: 760px)').matches) { $('selInt').value = '45'; $('chkUbic').checked = true; }
@@ -652,5 +734,6 @@ function pintarPlanteles() {
 const pinGuardado = leer('asis_pin') || sessionStorage.getItem('asis_pin');
 if (pinGuardado) entrar(pinGuardado, !!leer('asis_pin')); else vista('vLogin');
 </script>
+<script src="trabajos.js"></script>
 </body>
 </html>
