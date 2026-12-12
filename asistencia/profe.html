@@ -7,8 +7,8 @@
 <title>Pase de lista</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@500;600;700&display=swap" rel="stylesheet">
-<meta name="theme-color" content="#ffffff">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#eef1f5">
 <link rel="manifest" href="profe.webmanifest">
 <link rel="apple-touch-icon" href="icono-180.png">
 <link rel="icon" type="image/png" href="icono-192.png">
@@ -19,9 +19,9 @@
 
 <!-- ================= LOGIN ================= -->
 <main id="vLogin" class="wrap">
-  <header class="cab"><b>Asistencia</b><span>Panel docente</span></header>
-  <h1>Entra con tu PIN</h1>
+  <header class="top"><div><h1>Hola, profesor</h1><p class="fechaHoy"></p></div></header>
   <section class="card">
+    <h2>Entra con tu PIN</h2>
     <label for="inPin">PIN</label>
     <input id="inPin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••••">
     <label class="check"><input type="checkbox" id="chkRecordar" checked> Recordar en este dispositivo</label>
@@ -32,12 +32,12 @@
 
 <!-- ================= PANEL ================= -->
 <main id="vPanel" class="wrap ancho oculto">
-  <header class="cab"><b>Asistencia</b><button id="btnSalir" class="link salir">Cerrar sesión</button></header>
+  <header class="top"><div><h1>Hola, profesor</h1><p class="fechaHoy"></p></div><button id="btnSalir" class="salir">Cerrar sesión</button></header>
 
   <nav class="tabs">
-    <button class="tab activo" data-t="tLista">Pase de lista</button>
-    <button class="tab" data-t="tReportes">Reportes</button>
-    <button class="tab" data-t="tPlanteles">Planteles</button>
+    <button class="tab activo" data-t="tLista"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16" rx="2"/><path d="M9 4.5V3.5h6v1"/><path d="M8.8 12.2l1.8 1.8 3.6-3.8"/><path d="M9 17h6"/></svg>Pase de lista</button>
+    <button class="tab" data-t="tReportes"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6" rx=".8"/><rect x="10.5" y="6.5" width="3" height="10.5" rx=".8"/><rect x="15.5" y="9" width="3" height="8" rx=".8"/></svg>Reportes</button>
+    <button class="tab" data-t="tPlanteles"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>Planteles</button>
   </nav>
 
   <p id="errPanel" class="error oculto"></p>
@@ -109,11 +109,13 @@
 <!-- ================= PASE DE LISTA EN CURSO ================= -->
 <main id="vSesion" class="proy oculto">
   <div class="proy-izq">
-    <p class="ind">Escanea el código con tu celular</p>
-    <div class="qr"><img id="qr" alt="Código QR de asistencia"></div>
-    <p class="cod" id="sCodigo"></p>
-    <div class="bar"><i id="sBarra"></i></div>
-    <small id="sEstado"></small>
+    <div class="panel-qr">
+      <p class="ind">Escanea el código con tu celular</p>
+      <div class="qr"><img id="qr" alt="Código QR de asistencia"></div>
+      <p class="cod" id="sCodigo"></p>
+      <div class="bar"><i id="sBarra"></i></div>
+      <small id="sEstado"></small>
+    </div>
     <div class="proy-acc">
       <button class="btn sec chico" id="btnFull">Pantalla completa</button>
       <button class="btn sec chico" id="btnVolver">Volver al panel</button>
@@ -147,6 +149,10 @@ const URL_ALUMNO = new URL('./', location.href).href;
 
 function vista(id) { ['vLogin', 'vPanel', 'vSesion'].forEach(v => $(v).classList.toggle('oculto', v !== id)); }
 function err(id, m) { $(id).textContent = m || ''; $(id).classList.toggle('oculto', !m); }
+(function () {
+  const D = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'], M = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'], h = new Date();
+  document.querySelectorAll('.fechaHoy').forEach(e => e.textContent = D[h.getDay()] + ' | ' + h.getDate() + ' ' + M[h.getMonth()]);
+})();
 const llamar = (accion, datos) => api(accion, Object.assign({ pin: PIN }, datos || {}));
 
 /* ---------- Diálogos propios (en lugar de las ventanas del navegador) ---------- */
@@ -478,11 +484,11 @@ function pintarReporte() {
         '<div class="pct ' + nv + '">' + (a.pct === null ? '—' : Math.round(a.pct) + ' %') + '</div></div>' +
         '<div class="historial">' + a.estados.map((e, i) => {
           const s = r.sesiones[i];
-          const t = fechaCorta(s.fecha) + ' ' + s.hora + ', ' + (e || 'sin registro').toLowerCase();
-          return '<button class="punto-h ' + claseEstado(e) + '" data-i="' + i + '" data-m="' + esc(a.matricula) + '" title="' + t + '" aria-label="' + t + '"></button>';
+          const t = fechaLarga(s.fecha) + ', ' + s.hora + ': ' + (e || 'sin registro').toLowerCase();
+          return '<button class="punto-h ' + claseEstado(e) + '" data-i="' + i + '" data-m="' + esc(a.matricula) + '" title="' + t + '" aria-label="' + t + '">' + Number(s.fecha.slice(8, 10)) + '</button>';
         }).join('') + '</div></li>';
     }).join('') + '</ul>';
-    h += '<p class="leyenda">Cada casilla es una clase, de la más antigua a la más reciente: <span class="pt"></span> asistencia, <b class="c-R">R</b> retardo, <b class="c-F">F</b> falta, <b class="c-J">J</b> justificada. Toca una casilla para corregirla. Las justificadas no cuentan para el porcentaje.</p>';
+    h += '<p class="leyenda">Cada casilla es el día de la clase:<span class="pt A"></span>asistencia<span class="pt R"></span>retardo<span class="pt F"></span>falta<span class="pt J"></span>justificada<span class="pt P"></span>sin registro. Toca una casilla para corregirla. Las justificadas no cuentan para el porcentaje.</p>';
   } else {
     h += '<ul class="rep-lista">' + r.sesiones.slice().reverse().map(s => {
       const i = r.sesiones.indexOf(s);

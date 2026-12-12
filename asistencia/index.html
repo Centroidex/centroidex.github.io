@@ -2,91 +2,134 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Asistencia</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@500;600;700&display=swap" rel="stylesheet">
-<meta name="theme-color" content="#ffffff">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#eef1f5">
 <link rel="manifest" href="alumno.webmanifest">
 <link rel="apple-touch-icon" href="icono-180.png">
 <link rel="icon" type="image/png" href="icono-192.png">
-<link rel="stylesheet" href="estilos.css">
+<link rel="stylesheet" href="alumno.css">
 </head>
 <body>
-<div class="tbar"><i id="barra"></i></div>
-<main class="wrap">
-  <header class="cab"><b>Asistencia</b><span id="lblFecha"></span></header>
+<main class="app">
 
-  <!-- Paso 1: código -->
+  <header class="top">
+    <div><h1 id="hola">Hola</h1><p id="lblFecha"></p></div>
+    <div class="pastilla oculto" id="pastilla" aria-live="off">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+      <span id="lblTiempo"></span>
+    </div>
+  </header>
+
+  <!-- Datos de la clase -->
+  <section class="card clase oculto" id="clase">
+    <div class="mosaico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16" rx="2"/><path d="M9 4.5V3.5h6v1"/><path d="M9 10h6M9 13.5h6M9 17h3.5"/></svg></div>
+    <div><b id="lblMateria"></b><span id="lblGrupo"></span></div>
+  </section>
+
+  <!-- Código escrito a mano -->
   <section id="pCodigo" class="oculto">
-    <h1>Registra tu asistencia</h1>
-    <p class="grupo">Escanea el código QR proyectado, o escribe aquí los 6 dígitos que aparecen debajo de él.</p>
-    <label for="inCodigo">Código de la clase</label>
-    <input id="inCodigo" class="codigo" inputmode="numeric" maxlength="7" placeholder="000000" autocomplete="off">
+    <p class="seccion">Registra tu asistencia</p>
+    <div class="card manual">
+      <p>Escanea el QR que proyecta tu profesor. Si no puedes, escribe aquí los 6 dígitos que aparecen debajo de él.</p>
+      <input id="inCodigo" class="codigo" inputmode="numeric" maxlength="7" placeholder="000000" autocomplete="off" aria-label="Código de la clase">
+    </div>
     <button id="btnCodigo" class="btn">Continuar</button>
   </section>
 
-  <!-- Paso 2: nombre y ubicación -->
+  <!-- Registro -->
   <section id="pRegistro" class="oculto">
-    <h1 id="lblMateria"></h1>
-    <p class="grupo" id="lblGrupo"></p>
-    <p class="queda" id="lblTiempo"></p>
+    <p class="seccion">Tu registro</p>
 
-    <label for="inMat">Tu nombre</label>
-    <select id="inMat"><option value="">Elige tu nombre</option></select>
-
-    <div class="renglon">
-      <div class="enc"><span>Tu renglón en la lista</span><span>Hoy</span></div>
-      <div class="ren"><div><span id="renNombre">Aún no eliges tu nombre</span><small id="renNum"></small></div><div class="hueco">sin sello</div></div>
+    <div id="conocido" class="oculto">
+      <div class="card ficha">
+        <div class="ficha-fila">
+          <div class="inic" id="inic" aria-hidden="true"></div>
+          <div><p class="nombre" id="yoNombre"></p><small id="yoLugar"></small></div>
+        </div>
+        <div class="ficha-pie"><span>Tu celular ya te reconoce</span><button class="link" id="btnNoSoy">¿No eres tú?</button></div>
+      </div>
+      <p class="nota oculto" id="notaNoSoy"></p>
     </div>
 
-    <div id="ubic" class="ubi">
-      <i></i>
-      <div><span id="ubicTxt">Buscando tu ubicación</span> <button id="btnUbic" class="link oculto">Reintentar</button>
-        <small id="privacidad">Tu ubicación solo se usa en este momento. Se guarda la distancia, no dónde estás.</small></div>
+    <div id="desconocido" class="card elige oculto">
+      <label for="inMat">Busca tu nombre en la lista</label>
+      <select id="inMat"><option value="">Elige tu nombre</option></select>
+      <p class="ayuda">Solo esta vez. La próxima, tu celular te reconocerá.</p>
+    </div>
+
+    <div class="filas" style="margin-top:10px">
+      <div class="card fila">
+        <div class="txt"><b>Ubicación</b><span id="ubicTxt">Buscando</span><button id="btnUbic" class="link oculto">Reintentar</button></div>
+        <div class="bloque esp" id="ubicBloque" aria-hidden="true"></div>
+      </div>
     </div>
 
     <button id="btnRegistrar" class="btn" disabled>Registrarme</button>
+    <p class="privacidad" id="privacidad">Tu ubicación solo se usa en este momento para comprobar que estás en el plantel. Se guarda la distancia, no dónde estás.</p>
   </section>
 
-  <!-- Paso 3: confirmación -->
+  <!-- Confirmación -->
   <section id="pListo" class="oculto">
-    <div id="sello" class="sello"><b id="selloTxt"></b><span id="selloFecha"></span></div>
-    <p class="nombre" id="lblNombre"></p>
-    <p class="grupo" id="lblClase" style="margin-top:4px"></p>
-    <p class="mini oculto" id="lblPrevio">Ya estabas registrado en esta clase; este es tu registro.</p>
+    <div class="card hecho" id="hecho">
+      <div class="txt"><b id="hechoTit"></b><span id="hechoHora"></span><small id="lblPrevio" class="oculto">Ya estabas registrado en esta clase.</small></div>
+      <div class="bloque ok" id="hechoBloque" aria-hidden="true"></div>
+    </div>
 
     <div id="avance" class="oculto">
-      <label style="margin-top:30px">Tu renglón en la lista</label>
+      <p class="seccion">Tu asistencia en esta materia</p>
+      <div class="card periodo">
+        <div class="periodo-cab"><b id="avPct"></b><span id="avClases"></span></div>
+        <div class="contador"><span>Asistencias</span><span class="insignia A" id="cA"></span></div>
+        <div class="contador"><span>Retardos</span><span class="insignia R" id="cR"></span></div>
+        <div class="contador"><span>Faltas</span><span class="insignia F" id="cF"></span></div>
+        <div class="contador"><span>Justificadas</span><span class="insignia" id="cJ"></span></div>
+        <p class="minimo" id="avMin"></p>
+      </div>
+
+      <p class="seccion">Últimas clases</p>
       <div class="dias" id="dias"></div>
-      <div class="pct"><b id="avPct"></b><span>de asistencia en esta materia</span></div>
-      <p class="pie" id="avDet"></p>
     </div>
-    <p class="mini" style="margin-top:22px">Ya puedes cerrar esta página.</p>
+    <p class="cerrar">Ya puedes cerrar esta página.</p>
   </section>
 
-  <p id="error" class="error oculto" role="alert"></p>
+  <div id="error" class="error oculto" role="alert">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.1"/></svg>
+    <span id="errorTxt"></span>
+  </div>
 </main>
 
 <script src="comun.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-let pase = null, vence = 0, total = 180, ubic = null, requiereUbic = true, reloj = null, CLASE = null, ALUMNOS = [];
+let pase = null, vence = 0, total = 180, ubic = null, requiereUbic = true, reloj = null, CLASE = null, ALUMNOS = [], YO = null;
 
-const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
-const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const ICO = {
+  ok: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  okG: '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  reloj: '<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  mal: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>',
+  esp: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3.5a8.5 8.5 0 1 1-8.5 8.5"/></svg>'
+};
+const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const hoy = new Date();
-$('lblFecha').textContent = DIAS[hoy.getDay()] + ' ' + hoy.getDate() + ' de ' + MESES[hoy.getMonth()];
+$('lblFecha').textContent = DIAS[hoy.getDay()] + ' | ' + hoy.getDate() + ' ' + MESES[hoy.getMonth()].toUpperCase();
 
 function mostrar(id) { ['pCodigo', 'pRegistro', 'pListo'].forEach(p => $(p).classList.toggle('oculto', p !== id)); }
-function error(m) { $('error').textContent = m || ''; $('error').classList.toggle('oculto', !m); }
+function error(m) { $('errorTxt').textContent = m || ''; $('error').classList.toggle('oculto', !m); }
 function nombreBonito(n) {
   return String(n || '').toLowerCase().replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase())
     .replace(/\b(De|Del|La|Las|Los|Y)\b/g, w => w.toLowerCase());
 }
-const pl = (n, uno, varios) => n + ' ' + (n === 1 ? uno : varios);
+// La lista viene como "APELLIDOS NOMBRES": el nombre de pila es la tercera palabra
+function partes(n) { return String(n || '').trim().split(/\s+/).filter(x => !/^(de|del|la|las|los|y)$/i.test(x)); }
+function nombrePila(n) { const p = partes(n); return nombreBonito(p.length >= 3 ? p[2] : (p[1] || p[0] || '')); }
+function iniciales(n) { const p = partes(n); return p.length < 2 ? (p[0] || '?').charAt(0).toUpperCase() : ((p.length >= 3 ? p[2] : p[1]).charAt(0) + p[0].charAt(0)).toUpperCase(); }
 
 // Identificador del celular (se guarda en el navegador)
 function dispositivo() {
@@ -105,18 +148,30 @@ async function validar(codigo) {
   try {
     const r = await api('validarCodigo', { codigo: codigo, dispositivo: DEV });
     pase = r.pase; requiereUbic = r.requiereUbicacion; total = r.vigencia; vence = Date.now() + total * 1000;
-    CLASE = r; ALUMNOS = r.alumnos || [];
+    CLASE = r; ALUMNOS = r.alumnos || []; YO = r.yo || null;
     $('lblMateria').textContent = r.materia || 'Tu clase';
-    $('lblGrupo').textContent = ['Grupo ' + r.grupo, r.plantel ? 'plantel ' + r.plantel : ''].filter(Boolean).join(', ');
-    const previo = leer('asis_mat') || '';
-    $('inMat').innerHTML = '<option value="">Elige tu nombre</option>' +
-      ALUMNOS.map(a => '<option value="' + esc(a.id) + '">' + esc(nombreBonito(a.nombre)) + '</option>').join('');
-    if (ALUMNOS.some(a => a.id === previo)) $('inMat').value = previo;
-    pintarRenglon();
+    $('lblGrupo').textContent = 'Grupo ' + r.grupo + (r.plantel ? ' | ' + r.plantel : '');
+    $('clase').classList.remove('oculto');
+
+    if (YO) {
+      $('hola').textContent = 'Hola, ' + nombrePila(YO.nombre);
+      $('inic').textContent = iniciales(YO.nombre);
+      $('yoNombre').textContent = nombreBonito(YO.nombre);
+      $('yoLugar').textContent = 'N.º ' + YO.num + ' de ' + YO.total + ' en la lista';
+      $('notaNoSoy').classList.add('oculto');
+    } else {
+      const previo = leer('asis_mat') || '';
+      $('inMat').innerHTML = '<option value="">Elige tu nombre</option>' +
+        ALUMNOS.map(a => '<option value="' + esc(a.id) + '">' + esc(nombreBonito(a.nombre)) + '</option>').join('');
+      if (ALUMNOS.some(a => a.id === previo)) $('inMat').value = previo;
+    }
+    $('conocido').classList.toggle('oculto', !YO);
+    $('desconocido').classList.toggle('oculto', !!YO);
+
     mostrar('pRegistro');
     iniciarReloj();
     if (requiereUbic) pedirUbicacion();
-    else { $('ubic').className = 'ubi ok'; $('ubicTxt').textContent = 'Esta clase no pide ubicación'; $('privacidad').classList.add('oculto'); listo(); }
+    else { estadoUbic('ok', 'Esta clase no la pide'); $('privacidad').classList.add('oculto'); listo(); }
   } catch (e) {
     mostrar('pCodigo'); error(e.message);
   } finally {
@@ -124,38 +179,39 @@ async function validar(codigo) {
   }
 }
 
-function pintarRenglon() {
-  const i = ALUMNOS.findIndex(a => a.id === $('inMat').value);
-  $('renNombre').textContent = i < 0 ? 'Aún no eliges tu nombre' : nombreBonito(ALUMNOS[i].nombre);
-  $('renNum').textContent = i < 0 ? '' : 'n.º ' + (i + 1) + ' de ' + ALUMNOS.length;
-}
-$('inMat').onchange = () => { pintarRenglon(); error(''); };
+$('btnNoSoy').onclick = () => {
+  $('notaNoSoy').textContent = 'Este celular está registrado a nombre de ' + nombreBonito(YO.nombre) +
+    '. Si no es tu celular o lo cambiaste, avísale a tu profesor para que lo libere; después podrás elegir tu nombre.';
+  $('notaNoSoy').classList.toggle('oculto');
+};
 
 function iniciarReloj() {
   clearInterval(reloj);
+  $('pastilla').classList.remove('oculto');
   const paso = () => {
     const s = Math.max(0, Math.round((vence - Date.now()) / 1000));
-    $('barra').style.width = (s / total * 100) + '%';
-    $('lblTiempo').innerHTML = s
-      ? 'Te quedan <b>' + Math.floor(s / 60) + ':' + pad2(s % 60) + '</b> para registrarte'
-      : 'Se acabó el tiempo. Vuelve a escanear el código proyectado.';
-    if (!s) { clearInterval(reloj); $('btnRegistrar').disabled = true; }
+    $('lblTiempo').textContent = s ? Math.floor(s / 60) + ':' + pad2(s % 60) : '0:00';
+    $('pastilla').classList.toggle('fin', s <= 30);
+    if (!s) { clearInterval(reloj); $('btnRegistrar').disabled = true; error('Se acabó el tiempo. Vuelve a escanear el código proyectado.'); }
   };
   paso(); reloj = setInterval(paso, 500);
 }
 
+function estadoUbic(clase, txt) {
+  $('ubicBloque').className = 'bloque ' + clase;
+  $('ubicBloque').innerHTML = ICO[clase] || '';
+  $('ubicTxt').textContent = txt;
+}
+
 async function pedirUbicacion() {
   $('btnUbic').classList.add('oculto');
-  $('ubic').className = 'ubi';
-  $('ubicTxt').textContent = 'Buscando tu ubicación';
+  estadoUbic('esp', 'Buscando; permite el acceso si te lo pide');
   try {
     ubic = await mejorUbicacion(15000, 35);
-    $('ubic').className = 'ubi ok';
-    $('ubicTxt').textContent = 'Ubicación lista';
+    estadoUbic('ok', 'Lista para comprobar que estás en el plantel');
   } catch (e) {
     ubic = null;
-    $('ubic').className = 'ubi mal';
-    $('ubicTxt').textContent = e.message;
+    estadoUbic('mal', e.message);
     $('btnUbic').classList.remove('oculto');
   }
   listo();
@@ -163,9 +219,10 @@ async function pedirUbicacion() {
 
 function listo() { $('btnRegistrar').disabled = !(pase && Date.now() < vence && (!requiereUbic || ubic)); }
 $('btnUbic').onclick = pedirUbicacion;
+$('inMat').onchange = () => error('');
 
 $('btnRegistrar').onclick = async () => {
-  const m = $('inMat').value.trim();
+  const m = YO ? YO.id : $('inMat').value.trim();
   if (!m) { error('Elige tu nombre en la lista.'); return; }
   error('');
   const b = $('btnRegistrar');
@@ -173,9 +230,11 @@ $('btnRegistrar').onclick = async () => {
   try {
     const r = await api('registrar', Object.assign({ pase: pase, matricula: m, dispositivo: DEV }, ubic || {}));
     guardar('asis_mat', m);
-    clearInterval(reloj); $('barra').style.width = '0%';
+    clearInterval(reloj);
+    $('pastilla').classList.add('oculto');
     pintarListo(r);
     mostrar('pListo');
+    window.scrollTo(0, 0);
   } catch (e) {
     error(e.message);
     listo();
@@ -184,36 +243,36 @@ $('btnRegistrar').onclick = async () => {
   }
 };
 
-const SELLO = { Asistencia: 'PRESENTE', Retardo: 'RETARDO', Justificada: 'JUSTIFICADA', Falta: 'FALTA' };
+const TITULO = { Asistencia: 'Asistencia registrada', Retardo: 'Registrado con retardo', Justificada: 'Falta justificada', Falta: 'Registrado como falta' };
 function pintarListo(r) {
-  $('sello').className = 'sello poner' + (r.estado === 'Asistencia' ? '' : ' R');
-  $('selloTxt').textContent = SELLO[r.estado] || String(r.estado).toUpperCase();
+  const ret = r.estado !== 'Asistencia';
+  $('hola').textContent = 'Hola, ' + nombrePila(r.nombre);
+  $('hecho').className = 'card hecho poner' + (ret ? ' R' : '');
+  $('hechoBloque').innerHTML = ret ? ICO.reloj : ICO.okG;
+  $('hechoTit').textContent = TITULO[r.estado] || r.estado;
   const hora = String(r.hora || '').slice(0, 5);
-  $('selloFecha').textContent = (hoy.getDate() + ' ' + MESES[hoy.getMonth()].slice(0, 3) + ' ' + hoy.getFullYear()).toUpperCase() + (hora ? '   ' + hora : '');
-  $('lblNombre').textContent = nombreBonito(r.nombre);
-  $('lblClase').textContent = [CLASE.materia, CLASE.grupo].filter(Boolean).join(', ');
+  $('hechoHora').textContent = nombreBonito(r.nombre) + (hora ? ' | ' + hora : '');
   $('lblPrevio').classList.toggle('oculto', !r.yaRegistrado);
   pintarAvance(r.avance);
 }
 
+const ESTADO = { A: 'Asistencia', R: 'Retardo', F: 'Falta', J: 'Justificada' };
 function pintarAvance(a) {
   if (!a || !a.clases) { $('avance').classList.add('oculto'); return; }
-  const h = a.historial || [], LET = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
+  const min = a.minimo || 80;
+  $('avPct').textContent = a.pct + ' %';
+  $('avClases').textContent = 'Has venido a ' + (a.asistencias + a.retardos) + ' de ' + a.clases + (a.clases === 1 ? ' clase' : ' clases');
+  $('cA').textContent = a.asistencias; $('cR').textContent = a.retardos; $('cF').textContent = a.faltas; $('cJ').textContent = a.justificadas || 0;
+  $('avMin').textContent = a.pct >= min
+    ? 'El mínimo es ' + min + ' %. Vas bien.'
+    : 'El mínimo es ' + min + ' %. Estás por debajo; cuida tus próximas asistencias.' + (a.justificadas ? '' : '');
+  const L = ['D', 'L', 'M', 'Mi', 'J', 'V', 'S'];
+  const h = (a.historial || []).slice(-6).reverse();
   $('dias').innerHTML = h.map((x, i) => {
     const d = new Date(x.f + 'T12:00:00');
-    const enc = isNaN(d) ? '' : LET[d.getDay()] + '<br>' + d.getDate();
-    return '<div class="' + x.e + (i === h.length - 1 ? ' hoy' : '') + '"><small>' + enc + '</small><b>' + (x.e === 'A' ? '' : x.e) + '</b></div>';
+    const f = isNaN(d) ? '' : '<b>' + L[d.getDay()] + '</b>' + pad2(d.getDate()) + '|' + pad2(d.getMonth() + 1);
+    return '<div class="dia' + (i === 0 ? ' hoy' : '') + '"><div class="fecha">' + f + '</div><div class="barra ' + x.e + '">' + (i === 0 ? 'Hoy, ' + ESTADO[x.e].toLowerCase() : ESTADO[x.e]) + '</div></div>';
   }).join('');
-  $('dias').style.maxWidth = (h.length * 46) + 'px';
-  $('avPct').textContent = a.pct + ' %';
-  const presentes = a.asistencias + a.retardos;
-  const partes = [];
-  if (a.retardos) partes.push(pl(a.retardos, 'con retardo', 'con retardo'));
-  if (a.faltas) partes.push(pl(a.faltas, 'falta', 'faltas'));
-  let t = 'Llevas ' + pl(presentes, 'clase', 'clases') + ' de ' + a.clases + (partes.length ? ': ' + partes.join(' y ') : '') + '.';
-  if (a.justificadas) t += ' ' + (a.justificadas === 1 ? 'Tu falta justificada no cuenta.' : 'Tus ' + a.justificadas + ' faltas justificadas no cuentan.');
-  if (a.minimo) t += ' El mínimo es ' + a.minimo + ' %.';
-  $('avDet').textContent = t;
   $('avance').classList.remove('oculto');
 }
 
