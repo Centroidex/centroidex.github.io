@@ -404,6 +404,13 @@ button.nom { border: 0; background: none; padding: 0; color: inherit; text-decor
 .so span { color: var(--t2); line-height: 1.4; }
 @media (max-width: 720px) { .comp { grid-template-columns: 1fr; } .comp-qr img { max-width: 280px; margin: 0 auto; } }
 
+/* Lista oficial */
+.li-logo { display: flex; align-items: center; gap: 16px; }
+.li-logo > div { flex: 1; min-width: 0; }
+.li-logo img { width: 84px; margin-top: 30px; }
+.li-logo input { height: auto; padding: 12px 14px; font-size: 15.5px; }
+#btnLista { margin-top: 16px; }
+
 /* Ciclo escolar */
 .fila.dos { grid-template-columns: 1fr 1fr; }
 #btnCiclo { margin-top: 16px; }

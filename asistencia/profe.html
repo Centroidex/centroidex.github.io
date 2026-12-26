@@ -98,7 +98,8 @@
       <button class="btn sec chico" data-r="mes">Este mes</button>
       <button class="btn sec chico" data-r="todo">Todo el ciclo</button>
       <button class="btn chico" id="btnRep">Consultar</button>
-      <button class="btn chico verde oculto" id="btnCsv">Descargar Excel</button>
+      <button class="btn chico verde oculto" id="btnUne">Descargar lista UNE</button>
+      <button class="btn sec chico oculto" id="btnCsv">Excel detallado</button>
     </div>
     <div id="repSalida"></div>
   </section>
@@ -120,12 +121,24 @@
       El radio es la distancia máxima permitida desde ese punto.</p>
     <div id="listaPlanteles"></div>
     <hr class="separador">
+    <h2>Lista de asistencia de UNE</h2>
+    <p class="mini">Con estos datos se llena el encabezado de la lista que descargas en Reportes.</p>
+    <label for="liProf">Profesor</label><input id="liProf" maxlength="80" autocomplete="name">
+    <div class="fila">
+      <div><label for="liCiclo">Ciclo escolar oficial</label><input id="liCiclo" maxlength="40" placeholder="Ej. SICYT 2026-33" autocomplete="off"></div>
+      <div><label for="liIni">Inicio de clases</label><input type="date" id="liIni"></div>
+      <div><label for="liFin">Fin de clases</label><input type="date" id="liFin"></div>
+    </div>
+    <div class="li-logo"><img id="liImg" alt="Logo" class="oculto"><div><label for="liLogo">Logo</label><input type="file" id="liLogo" accept="image/*"></div></div>
+    <button class="btn sec" id="btnLista">Guardar datos de la lista</button>
+    <p class="mini" id="liMsg" role="status"></p>
+    <hr class="separador">
     <h2>Ciclo escolar</h2>
     <p class="mini" id="cicResumen"></p>
     <div id="cicForma">
       <div class="fila dos">
-        <div><label for="cicFin">Ciclo que termina</label><input id="cicFin" maxlength="30" placeholder="Ej. 2026-C" autocomplete="off"></div>
-        <div><label for="cicNuevo">Ciclo que empieza</label><input id="cicNuevo" maxlength="30" placeholder="Ej. 2027-A" autocomplete="off"></div>
+        <div><label for="cicFin">Ciclo que termina</label><select id="cicFin"></select></div>
+        <div><label for="cicNuevo">Ciclo que empieza</label><select id="cicNuevo"></select></div>
       </div>
       <button class="btn sec" id="btnCiclo">Cerrar ciclo y empezar el nuevo</button>
     </div>
@@ -544,9 +557,10 @@ document.querySelectorAll('[data-r]').forEach(b => b.onclick = () => {
 $('btnRep').onclick = consultar;
 $('repMin').oninput = () => REP && pintarReporte();
 
+function verDescargas(si) { ['btnUne', 'btnCsv'].forEach(b => $(b).classList.toggle('oculto', !si)); }
 async function consultar() {
   $('repSalida').innerHTML = '<p class="mini">Consultando…</p>';
-  $('btnCsv').classList.add('oculto');
+  verDescargas(false);
   try {
     REP = await llamar('reporte', { clave: $('repGrupo').value, desde: $('repDesde').value, hasta: $('repHasta').value });
     REP.clave = $('repGrupo').value;
@@ -568,7 +582,7 @@ let VISTA = 'alumno', ORDEN = 'nombre';
 
 function pintarReporte() {
   const r = REP, min = Number($('repMin').value) || 0;
-  if (!r.sesiones.length) { $('repSalida').innerHTML = '<p class="mini" style="margin-top:14px">No hay clases registradas en ese periodo.</p>'; $('btnCsv').classList.add('oculto'); return; }
+  if (!r.sesiones.length) { $('repSalida').innerHTML = '<p class="mini" style="margin-top:14px">No hay clases registradas en ese periodo.</p>'; verDescargas(false); return; }
   const conDato = r.alumnos.filter(a => a.pct !== null);
   const enRiesgo = conDato.filter(a => a.pct < min).length;
   const prom = conDato.length ? Math.round(conDato.reduce((t, a) => t + a.pct, 0) / conDato.length) : null;
@@ -623,7 +637,7 @@ function pintarReporte() {
   }
 
   $('repSalida').innerHTML = h;
-  $('btnCsv').classList.remove('oculto');
+  verDescargas(true);
   $('repSalida').querySelectorAll('[data-v]').forEach(b => b.onclick = () => { VISTA = b.dataset.v; pintarReporte(); });
   $('repSalida').onclick = async e => {
     const an = e.target.closest('[data-anular]');
@@ -781,7 +795,27 @@ function pintarCiclo() {
     ? 'Este ciclo está listo para empezar: todavía no tiene grupos.'
     : (c.nombre ? 'Ciclo ' + c.nombre + ': ' : 'Ahora tienes ') + pl(c.grupos, 'grupo', 'grupos') + ', ' + pl(c.alumnos, 'alumno', 'alumnos') + ' y ' + pl(c.clases, 'clase registrada', 'clases registradas') + '. Al cerrar se guarda una copia completa en tu Drive y la app queda limpia.';
   $('cicForma').classList.toggle('oculto', vacio);
-  if (c.nombre && !$('cicFin').value) $('cicFin').value = c.nombre;
+  llenarCiclos(c.nombre);
+  if (window.pintarDatosLista) pintarDatosLista();
+}
+
+// Ciclos cuatrimestrales: A (ene-abr), B (may-ago), C (sep-dic)
+function cicloHoy() { const h = new Date(); return h.getFullYear() + '-' + 'ABC'[Math.floor(h.getMonth() / 4)]; }
+function cicloSiguiente(x) { const m = /^(\d{4})-([ABC])$/.exec(x); return !m ? '' : m[2] === 'C' ? (+m[1] + 1) + '-A' : m[1] + '-' + (m[2] === 'A' ? 'B' : 'C'); }
+function llenarCiclos(actual) {
+  const fin = $('cicFin'), y = new Date().getFullYear(), ops = [];
+  for (let a = y - 1; a <= y + 1; a++) ['A', 'B', 'C'].forEach(l => ops.push(a + '-' + l));
+  if (actual && !ops.includes(actual)) ops.unshift(actual);
+  const previo = fin.value;
+  fin.innerHTML = ops.map(o => '<option>' + esc(o) + '</option>').join('');
+  fin.value = previo || actual || cicloHoy();
+  fin.onchange = ponerSiguiente;
+  ponerSiguiente();
+}
+function ponerSiguiente() {
+  const ops = []; let x = cicloSiguiente($('cicFin').value) || cicloHoy();
+  for (let i = 0; i < 4; i++) { ops.push(x); x = cicloSiguiente(x); }
+  $('cicNuevo').innerHTML = ops.map(o => '<option>' + esc(o) + '</option>').join('');
 }
 $('btnCiclo').onclick = async () => {
   const fin = $('cicFin').value.trim(), nuevo = $('cicNuevo').value.trim(), c = DATOS.ciclo;
@@ -795,7 +829,7 @@ $('btnCiclo').onclick = async () => {
   b.disabled = true; b.textContent = 'Guardando la copia. No cierres esta página…';
   try {
     const r = await llamar('cerrarCiclo', { termina: fin, empieza: nuevo });
-    $('cicFin').value = ''; $('cicNuevo').value = ''; REP = null; $('repSalida').innerHTML = ''; $('btnCsv').classList.add('oculto');
+    $('cicFin').value = ''; REP = null; $('repSalida').innerHTML = ''; verDescargas(false);
     await recargar();
     $('cicListo').innerHTML = '<div class="cred-aviso"><div class="mosaico-t"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>' +
       '<div><b>Ciclo ' + esc(r.ciclo) + ' iniciado</b><span>La copia de ' + esc(fin) + ' está en tu Drive. <a target="_blank" rel="noopener" href="' + esc(r.copia) + '">Abrir copia</a></span></div><button class="btn chico" id="cicIr">Crear grupos</button></div>';
@@ -809,6 +843,7 @@ const pinGuardado = leer('asis_pin') || sessionStorage.getItem('asis_pin');
 if (pinGuardado) entrar(pinGuardado, !!leer('asis_pin')); else vista('vLogin');
 </script>
 <script src="classroom.js"></script>
+<script src="lista-une.js"></script>
 <script src="compartir.js"></script>
 </body>
 </html>
