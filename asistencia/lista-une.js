@@ -7,15 +7,20 @@ const MARCA = { 'Asistencia': '•', 'Retardo': '•', 'Falta': '/', 'Justificad
 
 function programaDe(grupo) { return /ARQ/i.test(grupo) ? 'Licenciatura en Arquitectura' : /ICI/i.test(grupo) ? 'Licenciatura en Ingeniería Civil' : ''; }
 // 2026-C se escribe SICYT 2026-33 en la lista oficial
-function oficialDe(ciclo) { const m = /^(\d{4})-([ABC])$/.exec(ciclo || ''); return m ? 'SICYT ' + m[1] + '-3' + ('ABC'.indexOf(m[2]) + 1) : ''; }
+function oficialDe(ciclo, mod) {
+  if (mod === 'UDG') return ciclo ? 'UDG ' + ciclo : '';
+  const m = /^(\d{4})-([ABC])$/.exec(ciclo || '');
+  return m ? 'SICYT ' + m[1] + '-3' + ('ABC'.indexOf(m[2]) + 1) : '';
+}
+function oficialActual(mod) { return oficialDe(DATOS.ciclos[mod].nombre || cicloHoy(mod), mod); }
 
 /* ---------- Datos del encabezado (Ajustes) ---------- */
 let LOGO_NUEVO = '';
 function pintarDatosLista() {
-  const d = DATOS.lista;
+  const d = DATOS.listas && DATOS.listas[MOD];
   if (!d) return;
   $('liProf').value = d.profesor;
-  $('liCiclo').value = d.oficial || oficialDe((DATOS.ciclo && DATOS.ciclo.nombre) || cicloHoy());
+  $('liCiclo').value = d.oficial || oficialActual(MOD);
   $('liIni').value = d.inicio; $('liFin').value = d.fin;
   if (!LOGO_NUEVO) $('liMsg').textContent = d.conLogo ? 'El logo ya está guardado.' : '';
 }
@@ -46,23 +51,22 @@ $('liLogo').onchange = async e => {
 $('btnLista').onclick = async () => {
   const b = $('btnLista'); b.disabled = true;
   try {
-    const r = await llamar('guardarLista', { profesor: $('liProf').value, oficial: $('liCiclo').value, inicio: $('liIni').value, fin: $('liFin').value, logo: LOGO_NUEVO });
-    DATOS.lista = r.lista; LOGO_NUEVO = ''; $('liLogo').value = '';
-    $('liMsg').textContent = 'Datos guardados.' + (r.lista.conLogo ? ' El logo ya está guardado.' : '');
+    const r = await llamar('guardarLista', { modalidad: MOD, profesor: $('liProf').value, oficial: $('liCiclo').value, inicio: $('liIni').value, fin: $('liFin').value, logo: LOGO_NUEVO });
+    DATOS.listas = r.listas; LOGO_NUEVO = ''; $('liLogo').value = '';
+    $('liMsg').textContent = 'Datos de ' + MOD + ' guardados.' + (r.listas[MOD].conLogo ? ' El logo ya está guardado.' : '');
   } catch (e) { await aviso('No se guardó', e.message); }
   finally { b.disabled = false; }
 };
 
 /* ---------- Descarga ---------- */
 $('btnUne').onclick = async () => {
-  const b = $('btnUne'), clave = REP.clave; b.disabled = true; b.textContent = 'Generando…';
+  const b = $('btnUne'), clave = REP.clave, g = DATOS.grupos.find(x => x.clave === clave) || { grupo: clave, materia: '', plantel: '', modalidad: 'SICYT' }; b.disabled = true; b.textContent = 'Generando…';
   try {
     // Siempre con todas las clases del ciclo, aunque el reporte en pantalla esté filtrado
-    const [r, d] = await Promise.all([llamar('reporte', { clave: clave, desde: '', hasta: '' }), llamar('datosLista')]);
+    const [r, d] = await Promise.all([llamar('reporte', { clave: clave, desde: '', hasta: '' }), llamar('datosLista', { modalidad: g.modalidad })]);
     await cargarScript('https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js');
     if (d.logo) d.proporcion = await new Promise(s => { const im = new Image(); im.onload = () => s(im.height / im.width); im.onerror = () => { d.logo = ''; s(0); }; im.src = d.logo; });
-    const g = DATOS.grupos.find(x => x.clave === clave) || { grupo: clave, materia: '', plantel: '' };
-    if (!d.oficial) d.oficial = oficialDe((DATOS.ciclo && DATOS.ciclo.nombre) || cicloHoy());
+    if (!d.oficial) d.oficial = oficialActual(g.modalidad);
     const wb = libroUNE(ExcelJS, r, g, d), buf = await wb.xlsx.writeBuffer();
     const limpio = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w\-]+/g, '_');
     const a = document.createElement('a');

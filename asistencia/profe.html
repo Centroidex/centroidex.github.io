@@ -122,7 +122,8 @@
     <div id="listaPlanteles"></div>
     <hr class="separador">
     <h2>Lista de asistencia de UNE</h2>
-    <p class="mini">Con estos datos se llena el encabezado de la lista que descargas en Reportes.</p>
+    <p class="mini">Con estos datos se llena el encabezado de la lista que descargas en Reportes. El profesor y el logo son los mismos para las dos modalidades.</p>
+    <div class="segmento mods" role="group" aria-label="Modalidad"><button type="button" data-mod="SICYT">SICYT</button><button type="button" data-mod="UDG">UDG</button></div>
     <label for="liProf">Profesor</label><input id="liProf" maxlength="80" autocomplete="name">
     <div class="fila">
       <div><label for="liCiclo">Ciclo escolar oficial</label><input id="liCiclo" maxlength="40" placeholder="Ej. SICYT 2026-33" autocomplete="off"></div>
@@ -134,16 +135,19 @@
     <p class="mini" id="liMsg" role="status"></p>
     <hr class="separador">
     <h2>Ciclo escolar</h2>
+    <p class="mini">SICYT es cuatrimestral y UDG semestral. Cada modalidad se cierra por separado.</p>
+    <div class="segmento mods" role="group" aria-label="Modalidad"><button type="button" data-mod="SICYT">SICYT</button><button type="button" data-mod="UDG">UDG</button></div>
     <p class="mini" id="cicResumen"></p>
     <div id="cicForma">
       <div class="fila dos">
-        <div><label for="cicFin">Ciclo que termina</label><select id="cicFin"></select></div>
+        <div id="cicCajaFin"><label for="cicFin">Ciclo que termina</label><select id="cicFin"></select></div>
         <div><label for="cicNuevo">Ciclo que empieza</label><select id="cicNuevo"></select></div>
       </div>
       <button class="btn sec" id="btnCiclo">Cerrar ciclo y empezar el nuevo</button>
     </div>
     <p class="error oculto" id="errCiclo"></p>
     <div id="cicListo"></div>
+    <details id="modGrupos" class="mod-grupos"><summary>Modalidad de cada grupo</summary><div id="modLista"></div></details>
   </section>
 </main>
 
@@ -353,7 +357,7 @@ function opcionesGrupos(sel) {
   DATOS.grupos.forEach(g => (porPlantel[g.plantel || 'Sin plantel'] = porPlantel[g.plantel || 'Sin plantel'] || []).push(g));
   sel.innerHTML = Object.keys(porPlantel).map(p =>
     '<optgroup label="' + esc(p) + '">' + porPlantel[p].map(g =>
-      '<option value="' + esc(g.clave) + '">' + (g.materia ? esc(g.materia) + ', ' : '') + esc(g.grupo) + '</option>').join('') + '</optgroup>').join('');
+      '<option value="' + esc(g.clave) + '">' + (g.materia ? esc(g.materia) + ', ' : '') + esc(g.grupo) + (g.modalidad === 'UDG' ? ' (UDG)' : '') + '</option>').join('') + '</optgroup>').join('');
   if (previo) sel.value = previo;
 }
 
@@ -786,56 +790,96 @@ function pintarPlanteles() {
 }
 
 /* ---------- Ciclo escolar ---------- */
+// SICYT, cuatrimestral: A (ene-abr), B (may-ago), C (sep-dic). UDG, semestral: A (ene-jul), B (ago-dic)
+const LETRAS = { SICYT: 'ABC', UDG: 'AB' };
+let MOD = leer('asis_mod') === 'UDG' ? 'UDG' : 'SICYT';
+function cicloDe(f, mod) { const m = f.getMonth(); return f.getFullYear() + '-' + (mod === 'UDG' ? (m < 7 ? 'A' : 'B') : 'ABC'[Math.floor(m / 4)]); }
+function cicloHoy(mod) { return cicloDe(new Date(), mod); }
+function cicloSiguiente(x, mod) {
+  const l = LETRAS[mod], m = /^(\d{4})-([ABC])$/.exec(x), i = m ? l.indexOf(m[2]) : -1;
+  return i < 0 ? '' : i === l.length - 1 ? (+m[1] + 1) + '-A' : m[1] + '-' + l[i + 1];
+}
+const opcionesDe = v => v.map(o => '<option>' + esc(o) + '</option>').join('');
+
+document.querySelectorAll('[data-mod]').forEach(b => b.onclick = () => {
+  MOD = b.dataset.mod; guardar('asis_mod', MOD);
+  err('errCiclo', ''); $('cicListo').innerHTML = ''; $('cicFin').value = '';
+  pintarCiclo();
+});
+
 function pintarCiclo() {
-  const c = DATOS.ciclo;
-  if (!c) return;
-  $('lblCiclo').textContent = c.nombre ? ' | Ciclo ' + c.nombre : '';
-  const vacio = !c.grupos && !c.clases;
+  if (!DATOS.ciclos) return;
+  document.querySelectorAll('[data-mod]').forEach(b => { const si = b.dataset.mod === MOD; b.classList.toggle('activo', si); b.setAttribute('aria-pressed', si); });
+  const con = Object.keys(DATOS.ciclos).filter(m => DATOS.ciclos[m].nombre);
+  $('lblCiclo').textContent = con.length ? ' | ' + con.map(m => m + ' ' + DATOS.ciclos[m].nombre).join(', ') : '';
+  const c = DATOS.ciclos[MOD], vacio = !c.grupos && !c.clases;
   $('cicResumen').textContent = vacio
-    ? 'Este ciclo está listo para empezar: todavía no tiene grupos.'
-    : (c.nombre ? 'Ciclo ' + c.nombre + ': ' : 'Ahora tienes ') + pl(c.grupos, 'grupo', 'grupos') + ', ' + pl(c.alumnos, 'alumno', 'alumnos') + ' y ' + pl(c.clases, 'clase registrada', 'clases registradas') + '. Al cerrar se guarda una copia completa en tu Drive y la app queda limpia.';
-  $('cicForma').classList.toggle('oculto', vacio);
-  llenarCiclos(c.nombre);
+    ? (c.nombre ? 'El ciclo ' + MOD + ' ' + c.nombre + ' está listo: crea sus grupos en Classroom > Enlaces.' : 'Todavía no tienes grupos de ' + MOD + '. Elige el ciclo que empieza.')
+    : (c.nombre ? 'Ciclo ' + MOD + ' ' + c.nombre + ': ' : MOD + ': ') + pl(c.grupos, 'grupo', 'grupos') + ', ' + pl(c.alumnos, 'alumno', 'alumnos') + ' y ' + pl(c.clases, 'clase registrada', 'clases registradas') + '. Al cerrar se guarda una copia completa en tu Drive.';
+  $('cicCajaFin').classList.toggle('oculto', vacio);
+  $('btnCiclo').textContent = textoCiclo();
+  if (vacio) {
+    // Cerca del final de un ciclo se propone el que sigue
+    const hoy = cicloHoy(MOD), pronto = cicloDe(new Date(Date.now() + 45 * 864e5), MOD), ops = [hoy];
+    while (ops.length < 4) ops.push(cicloSiguiente(ops[ops.length - 1], MOD));
+    if (c.nombre && !ops.includes(c.nombre)) ops.unshift(c.nombre);
+    $('cicNuevo').innerHTML = opcionesDe(ops); $('cicNuevo').value = c.nombre || pronto;
+  } else llenarCiclos(c.nombre);
+  pintarModalidades();
   if (window.pintarDatosLista) pintarDatosLista();
 }
+function textoCiclo() { const c = DATOS.ciclos[MOD]; return c.grupos || c.clases ? 'Cerrar ciclo ' + MOD : (c.nombre ? 'Guardar ciclo ' : 'Empezar ciclo ') + MOD; }
 
-// Ciclos cuatrimestrales: A (ene-abr), B (may-ago), C (sep-dic)
-function cicloHoy() { const h = new Date(); return h.getFullYear() + '-' + 'ABC'[Math.floor(h.getMonth() / 4)]; }
-function cicloSiguiente(x) { const m = /^(\d{4})-([ABC])$/.exec(x); return !m ? '' : m[2] === 'C' ? (+m[1] + 1) + '-A' : m[1] + '-' + (m[2] === 'A' ? 'B' : 'C'); }
 function llenarCiclos(actual) {
-  const fin = $('cicFin'), y = new Date().getFullYear(), ops = [];
-  for (let a = y - 1; a <= y + 1; a++) ['A', 'B', 'C'].forEach(l => ops.push(a + '-' + l));
-  if (actual && !ops.includes(actual)) ops.unshift(actual);
+  // Solo el ciclo abierto; si aún no tiene nombre, el de hoy o el que sigue
+  const fin = $('cicFin'), hoy = cicloHoy(MOD), ops = actual ? [actual] : [hoy, cicloSiguiente(hoy, MOD)];
   const previo = fin.value;
-  fin.innerHTML = ops.map(o => '<option>' + esc(o) + '</option>').join('');
-  fin.value = previo || actual || cicloHoy();
+  fin.innerHTML = opcionesDe(ops);
+  fin.value = ops.includes(previo) ? previo : ops[0];
   fin.onchange = ponerSiguiente;
   ponerSiguiente();
 }
 function ponerSiguiente() {
-  const ops = []; let x = cicloSiguiente($('cicFin').value) || cicloHoy();
-  for (let i = 0; i < 4; i++) { ops.push(x); x = cicloSiguiente(x); }
-  $('cicNuevo').innerHTML = ops.map(o => '<option>' + esc(o) + '</option>').join('');
+  const ops = []; let x = cicloSiguiente($('cicFin').value, MOD) || cicloHoy(MOD);
+  for (let i = 0; i < 4; i++) { ops.push(x); x = cicloSiguiente(x, MOD); }
+  $('cicNuevo').innerHTML = opcionesDe(ops);
 }
+
+function pintarModalidades() {
+  $('modGrupos').classList.toggle('oculto', !DATOS.grupos.length);
+  $('modLista').innerHTML = DATOS.grupos.map((g, i) =>
+    '<div class="mod-fila"><label for="mg' + i + '">' + esc(g.materia || g.clave) + '<small>' + esc(g.grupo) + '</small></label><select id="mg' + i + '" data-mg="' + i + '">' +
+    ['SICYT', 'UDG'].map(m => '<option' + (g.modalidad === m ? ' selected' : '') + '>' + m + '</option>').join('') + '</select></div>').join('');
+  $('modLista').querySelectorAll('[data-mg]').forEach(s => s.onchange = async () => {
+    s.disabled = true;
+    try { await llamar('modalidadGrupo', { clave: DATOS.grupos[+s.dataset.mg].clave, modalidad: s.value }); }
+    catch (e) { await aviso('No se guardó', e.message); }
+    recargar();
+  });
+}
+
 $('btnCiclo').onclick = async () => {
-  const fin = $('cicFin').value.trim(), nuevo = $('cicNuevo').value.trim(), c = DATOS.ciclo;
+  const mod = MOD, c = DATOS.ciclos[mod], vacio = !c.grupos && !c.clases, otra = mod === 'UDG' ? 'SICYT' : 'UDG', o = DATOS.ciclos[otra];
+  const fin = $('cicFin').value, nuevo = $('cicNuevo').value, b = $('btnCiclo');
   err('errCiclo', '');
-  if (!fin || !nuevo) return err('errCiclo', 'Escribe el ciclo que termina y el que empieza.');
-  const ok = await dialogo('¿Cerrar el ciclo ' + fin + '?',
-    'Se quitarán de la app ' + pl(c.grupos, 'grupo', 'grupos') + ', ' + pl(c.alumnos, 'alumno', 'alumnos') + ', ' + pl(c.clases, 'clase', 'clases') + ' y todos los celulares. Quedarán en la copia de tu Drive. Los planteles se conservan.',
-    [{ t: 'Cerrar ciclo ' + fin, v: true, clase: 'peligro' }, { t: 'Cancelar', v: null, clase: 'sec' }]);
-  if (!ok) return;
-  const b = $('btnCiclo');
-  b.disabled = true; b.textContent = 'Guardando la copia. No cierres esta página…';
+  if (!vacio) {
+    const ok = await dialogo('¿Cerrar el ciclo ' + mod + ' ' + fin + '?',
+      'Se quitarán de la app ' + pl(c.grupos, 'grupo', 'grupos') + ', ' + pl(c.alumnos, 'alumno', 'alumnos') + ', ' + pl(c.clases, 'clase', 'clases') + ' y los celulares de esos alumnos. Quedarán en la copia de tu Drive. ' +
+      (o.grupos ? 'Tus grupos de ' + otra + ' (' + o.grupos + ') no cambian.' : 'Los planteles se conservan.'),
+      [{ t: 'Cerrar ciclo ' + mod + ' ' + fin, v: true, clase: 'peligro' }, { t: 'Cancelar', v: null, clase: 'sec' }]);
+    if (!ok) return;
+  }
+  b.disabled = true; b.textContent = vacio ? 'Guardando…' : 'Guardando la copia. No cierres esta página…';
   try {
-    const r = await llamar('cerrarCiclo', { termina: fin, empieza: nuevo });
-    $('cicFin').value = ''; REP = null; $('repSalida').innerHTML = ''; verDescargas(false);
+    const r = vacio ? await llamar('iniciarCiclo', { modalidad: mod, empieza: nuevo }) : await llamar('cerrarCiclo', { modalidad: mod, termina: fin, empieza: nuevo });
+    $('cicFin').value = '';
+    if (!vacio) { REP = null; $('repSalida').innerHTML = ''; verDescargas(false); }
     await recargar();
     $('cicListo').innerHTML = '<div class="cred-aviso"><div class="mosaico-t"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>' +
-      '<div><b>Ciclo ' + esc(r.ciclo) + ' iniciado</b><span>La copia de ' + esc(fin) + ' está en tu Drive. <a target="_blank" rel="noopener" href="' + esc(r.copia) + '">Abrir copia</a></span></div><button class="btn chico" id="cicIr">Crear grupos</button></div>';
+      '<div><b>Ciclo ' + mod + ' ' + esc(r.ciclo) + ' iniciado</b><span>' + (vacio ? 'Ya puedes crear sus grupos.' : 'La copia de ' + esc(fin) + ' está en tu Drive. <a target="_blank" rel="noopener" href="' + esc(r.copia) + '">Abrir copia</a>') + '</span></div><button class="btn chico" id="cicIr">Crear grupos</button></div>';
     $('cicIr').onclick = () => { document.querySelector('[data-t=tTrabajos]').click(); irCR('enlaces'); };
   } catch (e) { err('errCiclo', e.message); recargar(); }
-  finally { b.disabled = false; b.textContent = 'Cerrar ciclo y empezar el nuevo'; }
+  finally { b.disabled = false; b.textContent = textoCiclo(); }
 };
 
 /* ---------- Inicio ---------- */

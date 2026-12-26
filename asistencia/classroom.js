@@ -95,13 +95,15 @@ async function cambiarGrupo(i, v) {
 function formGrupo(i) {
   const c = CR_EST.clases[i], pls = DATOS.planteles.map(p => p.plantel);
   $('crN' + i).innerHTML = '<div class="nueva"><div class="fila"><div><label>Grupo</label><input id="ngG" maxlength="40" placeholder="Ej. 12ICI7AM"></div><div><label>Plantel</label><input id="ngP" maxlength="60" value="' + esc(pls[0] || '') + '"></div></div>' +
+    '<label for="ngMod">Modalidad</label><select id="ngMod"><option value="">Elige la modalidad…</option><option value="SICYT">SICYT, cuatrimestral</option><option value="UDG">UDG, semestral</option></select>' +
     '<label>Materia</label><input id="ngM" maxlength="120" value="' + esc(c.nombre) + '"><div class="nueva-acc"><button class="btn sec chico" id="ngX">Cancelar</button><button class="btn chico" id="ngOk">Crear y enlazar</button></div></div>';
   $('ngG').focus();
   $('ngX').onclick = pintarEnlaces;
   $('ngOk').onclick = async () => {
+    if (!$('ngMod').value) { await aviso('Falta la modalidad', 'Elige si el grupo es de SICYT o de UDG.'); return; }
     $('ngOk').disabled = true;
     try {
-      await llamar('crearGrupo', { idClase: c.id, grupo: $('ngG').value, materia: $('ngM').value, plantel: $('ngP').value });
+      await llamar('crearGrupo', { idClase: c.id, grupo: $('ngG').value, materia: $('ngM').value, plantel: $('ngP').value, modalidad: $('ngMod').value });
       await recargar(); await cargarTrabajos(); revisarAlumnos(i);
     } catch (e) { await aviso('No se pudo crear', e.message); if ($('ngOk')) $('ngOk').disabled = false; }
   };
