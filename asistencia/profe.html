@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icono-180.png">
 <link rel="icon" type="image/png" href="icono-192.png">
 <link rel="stylesheet" href="estilos.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="qrcode.js"></script>
 </head>
 <body>
 
@@ -38,7 +38,7 @@
     <button class="tab activo" data-t="tLista"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16" rx="2"/><path d="M9 4.5V3.5h6v1"/><path d="M8.8 12.2l1.8 1.8 3.6-3.8"/><path d="M9 17h6"/></svg>Pase de lista</button>
     <button class="tab" data-t="tReportes"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6" rx=".8"/><rect x="10.5" y="6.5" width="3" height="10.5" rx=".8"/><rect x="15.5" y="9" width="3" height="8" rx=".8"/></svg>Reportes</button>
     <button class="tab" data-t="tPlanteles"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>Planteles</button>
-    <button class="tab" data-t="tTrabajos"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h7l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-9.5A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M13.5 3.5V8h4.5"/><path d="M9 14l2 2 4-4.2"/></svg>Trabajos</button>
+    <button class="tab" data-t="tTrabajos"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h7l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-9.5A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M13.5 3.5V8h4.5"/><path d="M9 14l2 2 4-4.2"/></svg>Classroom</button>
   </nav>
 
   <p id="errPanel" class="error oculto"></p>
@@ -103,25 +103,14 @@
     <div id="repSalida"></div>
   </section>
 
-  <!-- Trabajos -->
+  <!-- Classroom -->
   <section id="tTrabajos" class="card oculto">
-    <h2>Trabajos de los alumnos</h2>
-    <label for="trGrupo">Grupo</label><select id="trGrupo"></select>
-    <div class="vista-barra">
-      <div class="segmento"><button data-tv="act" class="activo">Actividades</button><button data-tv="cal">Calificaciones</button></div>
-      <button class="btn chico" id="btnNuevaAct">Nueva actividad</button>
-    </div>
-    <div id="trNueva" class="nueva oculto">
-      <span class="etq">Tipo</span>
-      <div class="segmento tipos"><button data-tipo="Actividad" class="activo">Actividad</button><button data-tipo="Tarea">Tarea</button><button data-tipo="Práctica">Práctica</button></div>
-      <div class="fila">
-        <div><label for="trNombre">Nombre</label><input id="trNombre" maxlength="120" placeholder="Ej. Ejercicio de vigas"></div>
-        <div><label for="trFecha">Día de entrega</label><input id="trFecha" type="date"></div>
-      </div>
-      <p class="mini">Lo que registres ese día cuenta a tiempo (100 %); después, como entrega tardía (50 %).</p>
-      <div class="nueva-acc"><button class="btn sec chico" id="trCancelar">Cancelar</button><button class="btn chico" id="trCrear">Crear y abrir</button></div>
-    </div>
-    <div id="trSalida"></div>
+    <h2>Actividades de Classroom</h2>
+    <div class="vista-barra" style="margin-top:12px"><div class="segmento">
+      <button data-cv="grupo" class="activo">Por grupo</button><button data-cv="enlaces">Enlaces</button><button data-cv="celulares">Celulares <span class="globo oculto" id="crGlobo"></span></button>
+    </div></div>
+    <div id="crFiltro"><label for="trGrupo">Grupo</label><select id="trGrupo"></select></div>
+    <div id="crSalida"></div>
   </section>
 
   <!-- Planteles -->
@@ -616,7 +605,7 @@ function pintarReporte() {
         (F.length ? '<p><b class="c-F">Faltaron:</b> ' + nombres(F) + '</p>' : '<p class="c-A"><b>Sin faltas</b></p>') +
         (R.length ? '<p><b class="c-R">Con retardo:</b> ' + nombres(R) + '</p>' : '') +
         (J.length ? '<p><b class="c-J">Justificadas:</b> ' + nombres(J) + '</p>' : '') +
-        '</div></details></li>';
+        '<button class="link borrar anular" data-anular="' + i + '">Anular esta clase</button></div></details></li>';
     }).join('') + '</ul><p class="leyenda">Toca una clase para ver quién faltó o llegó tarde, y un nombre para corregirlo.</p>';
   }
 
@@ -624,12 +613,23 @@ function pintarReporte() {
   $('btnCsv').classList.remove('oculto');
   $('repSalida').querySelectorAll('[data-v]').forEach(b => b.onclick = () => { VISTA = b.dataset.v; pintarReporte(); });
   $('repSalida').onclick = async e => {
+    const an = e.target.closest('[data-anular]');
+    if (an) return anularClase(REP.sesiones[+an.dataset.anular]);
     const b = e.target.closest('[data-m]');
     if (!b) return;
     const s = REP.sesiones[+b.dataset.i], a = REP.alumnos.find(x => x.matricula === b.dataset.m);
     if (await corregir(s.id, a.matricula, a.nombre, a.estados[+b.dataset.i], fechaLarga(s.fecha) + ', ' + s.hora)) consultar();
   };
   if ($('repOrden')) { $('repOrden').value = ORDEN; $('repOrden').onchange = e => { ORDEN = e.target.value; pintarReporte(); }; }
+}
+
+async function anularClase(s) {
+  const ok = await dialogo('¿Anular la clase del ' + fechaLarga(s.fecha) + '?',
+    'Ya no contará en el porcentaje de nadie. Queda una copia en las hojas "Sesiones anuladas" y "Registros anulados".',
+    [{ t: 'Anular clase', v: true, clase: 'peligro' }, { t: 'Cancelar', v: null, clase: 'sec' }]);
+  if (!ok) return;
+  try { await llamar('anularSesion', { sesionId: s.id }); await consultar(); }
+  catch (e) { await aviso('No se pudo anular', e.message); }
 }
 
 function fechaLarga(f) {
@@ -762,7 +762,7 @@ function pintarPlanteles() {
 const pinGuardado = leer('asis_pin') || sessionStorage.getItem('asis_pin');
 if (pinGuardado) entrar(pinGuardado, !!leer('asis_pin')); else vista('vLogin');
 </script>
-<script src="trabajos.js"></script>
+<script src="classroom.js"></script>
 <script src="compartir.js"></script>
 </body>
 </html>

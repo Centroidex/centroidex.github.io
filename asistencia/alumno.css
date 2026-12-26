@@ -6,7 +6,7 @@
   --tarjeta: #ffffff;
   --tinta: #1f2a37;
   --t2: #5b6675;
-  --t3: #8a94a3;
+  --t3: #626d7d;
   --linea: #e4e8ee;
   --azul: #2f6fd6;
   --azul-hover: #2860bb;
@@ -190,3 +190,18 @@ select:focus, input:focus { border-color: var(--azul); background-color: #fff; o
 .ic-linea { vertical-align: -4px; color: var(--azul); }
 .hoja .ayuda { margin: 0 0 4px; }
 .hoja .btn { margin-top: 10px; }
+
+/* ---------- Mis actividades (Classroom) ---------- */
+.mat-tit { margin: 22px 2px 0; font-weight: 600; font-size: 20px; }
+.materias { display: flex; gap: 8px; margin: 20px -18px 0; padding: 2px 18px 6px; overflow-x: auto; scrollbar-width: none; }
+.materias::-webkit-scrollbar { display: none; }
+.materias button { flex: none; padding: 10px 15px; border: 0; border-radius: 12px; background: var(--tarjeta); box-shadow: var(--sombra); color: var(--t2); font-weight: 500; font-size: 15.5px; cursor: pointer; }
+.materias button[aria-selected="true"] { background: var(--azul); color: #fff; }
+.acti { color: inherit; text-decoration: none; }
+.nota-b { flex: none; width: 92px; padding: 8px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #fff; font-weight: 600; font-size: 14.5px; line-height: 1.2; background: #6d7888; }
+.nota-b b { font-weight: 600; font-size: 25px; line-height: 1; font-variant-numeric: tabular-nums; }
+.nota-b small { margin-top: 3px; font-size: 13.5px; font-weight: 500; }
+.nota-b.cal { background: var(--azul); } .nota-b.ok { background: #23884d; } .nota-b.mal { background: #c93f4b; } .nota-b.tar { background: #b8641c; } .nota-b.rev { background: #55748f; }
+.aviso-c { margin-top: 20px; padding: 18px 16px; }
+.aviso-c b { font-weight: 600; font-size: 17.5px; }
+.aviso-c p { margin: 6px 0 0; color: var(--t2); font-size: 15.5px; }
