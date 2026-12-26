@@ -32,12 +32,12 @@
 
 <!-- ================= PANEL ================= -->
 <main id="vPanel" class="wrap ancho oculto">
-  <header class="top"><div><h1>Hola, profesor</h1><p class="fechaHoy"></p></div><button id="btnSalir" class="salir">Cerrar sesión</button></header>
+  <header class="top"><div><h1>Hola, profesor</h1><p><span class="fechaHoy"></span><span id="lblCiclo"></span></p></div><button id="btnSalir" class="salir">Cerrar sesión</button></header>
 
   <nav class="tabs">
     <button class="tab activo" data-t="tLista"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16" rx="2"/><path d="M9 4.5V3.5h6v1"/><path d="M8.8 12.2l1.8 1.8 3.6-3.8"/><path d="M9 17h6"/></svg>Pase de lista</button>
     <button class="tab" data-t="tReportes"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6" rx=".8"/><rect x="10.5" y="6.5" width="3" height="10.5" rx=".8"/><rect x="15.5" y="9" width="3" height="8" rx=".8"/></svg>Reportes</button>
-    <button class="tab" data-t="tPlanteles"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>Planteles</button>
+    <button class="tab" data-t="tPlanteles"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17.5 7H20M4 12h2.5M11 12h9M4 17h10M18.5 17H20"/><circle cx="15.2" cy="7" r="2.2"/><circle cx="8.8" cy="12" r="2.2"/><circle cx="16.2" cy="17" r="2.2"/></svg>Ajustes</button>
     <button class="tab" data-t="tTrabajos"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h7l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-9.5A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M13.5 3.5V8h4.5"/><path d="M9 14l2 2 4-4.2"/></svg>Classroom</button>
   </nav>
 
@@ -119,6 +119,18 @@
     <p class="mini">Hazlo una sola vez por plantel, desde tu celular y estando dentro del plantel (de preferencia al aire libre).
       El radio es la distancia máxima permitida desde ese punto.</p>
     <div id="listaPlanteles"></div>
+    <hr class="separador">
+    <h2>Ciclo escolar</h2>
+    <p class="mini" id="cicResumen"></p>
+    <div id="cicForma">
+      <div class="fila dos">
+        <div><label for="cicFin">Ciclo que termina</label><input id="cicFin" maxlength="30" placeholder="Ej. 2026-C" autocomplete="off"></div>
+        <div><label for="cicNuevo">Ciclo que empieza</label><input id="cicNuevo" maxlength="30" placeholder="Ej. 2027-A" autocomplete="off"></div>
+      </div>
+      <button class="btn sec" id="btnCiclo">Cerrar ciclo y empezar el nuevo</button>
+    </div>
+    <p class="error oculto" id="errCiclo"></p>
+    <div id="cicListo"></div>
   </section>
 </main>
 
@@ -334,7 +346,7 @@ function opcionesGrupos(sel) {
 
 function pintarPanel() {
   err('errPanel', '');
-  if (!DATOS.grupos.length) err('errPanel', 'No hay grupos dados de alta. Llena la hoja "Grupos" en Google Sheets.');
+  if (!DATOS.grupos.length) err('errPanel', 'Aún no hay grupos. Créalos en Classroom > Enlaces, o llena la hoja "Grupos" en Google Sheets.');
   opcionesGrupos($('selGrupo'));
   opcionesGrupos($('repGrupo'));
   if (window.prepararTrabajos) prepararTrabajos();
@@ -351,6 +363,7 @@ function pintarPanel() {
   $('abiertas').querySelectorAll('button[data-id]').forEach(b => b.onclick = () => abrirVista(DATOS.abiertas.find(s => s.id === b.dataset.id)));
 
   pintarPlanteles();
+  pintarCiclo();
 }
 
 function plantelDe(clave) { const g = DATOS.grupos.find(x => x.clave === clave); return g ? DATOS.planteles.find(p => p.plantel === g.plantel) : null; }
@@ -359,7 +372,7 @@ function actualizarRef() {
   $('txtRef').textContent = $('chkUbic').checked
     ? 'Se usará la ubicación de este dispositivo como centro (requiere precisión de ±60 m o mejor; si no, se usa la del plantel).'
     : (p && p.lat !== null ? 'Se verificará contra la ubicación guardada del plantel (radio ' + p.radio + ' m).'
-                           : 'Este plantel aún no tiene ubicación guardada: activa la casilla o fíjala en la pestaña Planteles.');
+                           : 'Este plantel aún no tiene ubicación guardada: activa la casilla o fíjala en la pestaña Ajustes.');
 }
 $('selGrupo').onchange = actualizarRef;
 $('chkUbic').onchange = actualizarRef;
@@ -757,6 +770,39 @@ function pintarPlanteles() {
     finally { b.disabled = false; }
   });
 }
+
+/* ---------- Ciclo escolar ---------- */
+function pintarCiclo() {
+  const c = DATOS.ciclo;
+  if (!c) return;
+  $('lblCiclo').textContent = c.nombre ? ' | Ciclo ' + c.nombre : '';
+  const vacio = !c.grupos && !c.clases;
+  $('cicResumen').textContent = vacio
+    ? 'Este ciclo está listo para empezar: todavía no tiene grupos.'
+    : (c.nombre ? 'Ciclo ' + c.nombre + ': ' : 'Ahora tienes ') + pl(c.grupos, 'grupo', 'grupos') + ', ' + pl(c.alumnos, 'alumno', 'alumnos') + ' y ' + pl(c.clases, 'clase registrada', 'clases registradas') + '. Al cerrar se guarda una copia completa en tu Drive y la app queda limpia.';
+  $('cicForma').classList.toggle('oculto', vacio);
+  if (c.nombre && !$('cicFin').value) $('cicFin').value = c.nombre;
+}
+$('btnCiclo').onclick = async () => {
+  const fin = $('cicFin').value.trim(), nuevo = $('cicNuevo').value.trim(), c = DATOS.ciclo;
+  err('errCiclo', '');
+  if (!fin || !nuevo) return err('errCiclo', 'Escribe el ciclo que termina y el que empieza.');
+  const ok = await dialogo('¿Cerrar el ciclo ' + fin + '?',
+    'Se quitarán de la app ' + pl(c.grupos, 'grupo', 'grupos') + ', ' + pl(c.alumnos, 'alumno', 'alumnos') + ', ' + pl(c.clases, 'clase', 'clases') + ' y todos los celulares. Quedarán en la copia de tu Drive. Los planteles se conservan.',
+    [{ t: 'Cerrar ciclo ' + fin, v: true, clase: 'peligro' }, { t: 'Cancelar', v: null, clase: 'sec' }]);
+  if (!ok) return;
+  const b = $('btnCiclo');
+  b.disabled = true; b.textContent = 'Guardando la copia. No cierres esta página…';
+  try {
+    const r = await llamar('cerrarCiclo', { termina: fin, empieza: nuevo });
+    $('cicFin').value = ''; $('cicNuevo').value = ''; REP = null; $('repSalida').innerHTML = ''; $('btnCsv').classList.add('oculto');
+    await recargar();
+    $('cicListo').innerHTML = '<div class="cred-aviso"><div class="mosaico-t"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>' +
+      '<div><b>Ciclo ' + esc(r.ciclo) + ' iniciado</b><span>La copia de ' + esc(fin) + ' está en tu Drive. <a target="_blank" rel="noopener" href="' + esc(r.copia) + '">Abrir copia</a></span></div><button class="btn chico" id="cicIr">Crear grupos</button></div>';
+    $('cicIr').onclick = () => { document.querySelector('[data-t=tTrabajos]').click(); irCR('enlaces'); };
+  } catch (e) { err('errCiclo', e.message); recargar(); }
+  finally { b.disabled = false; b.textContent = 'Cerrar ciclo y empezar el nuevo'; }
+};
 
 /* ---------- Inicio ---------- */
 const pinGuardado = leer('asis_pin') || sessionStorage.getItem('asis_pin');

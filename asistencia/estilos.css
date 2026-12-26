@@ -404,6 +404,10 @@ button.nom { border: 0; background: none; padding: 0; color: inherit; text-decor
 .so span { color: var(--t2); line-height: 1.4; }
 @media (max-width: 720px) { .comp { grid-template-columns: 1fr; } .comp-qr img { max-width: 280px; margin: 0 auto; } }
 
+/* Ciclo escolar */
+.fila.dos { grid-template-columns: 1fr 1fr; }
+#btnCiclo { margin-top: 16px; }
+
 /* ---------- Classroom ---------- */
 .globo { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--rojo); color: #fff; font-weight: 600; font-size: 13px; line-height: 20px; text-align: center; }
 .cr-act { margin: 14px 2px 0; font-size: 14.5px; color: var(--t2); }
